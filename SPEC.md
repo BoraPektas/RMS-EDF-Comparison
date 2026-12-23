@@ -31,7 +31,38 @@ The clock is assumed to be 16 MHz, as on the original Uno, until it has been che
 `make test` builds and runs all tests on the PC. The Python tools need Python 3.7 or later, and
 `schedulability.py` also needs NumPy.
 
+`make test-board` builds the board firmware and tests it on a simulated ATmega328P. It needs
+`avr-gcc`, `avr-libc` and `simavr`.
+
 Use the same optimization level for every measurement, and report it with the results.
+
+## Running the simulator
+
+    make build/simulator
+    build/simulator RMS TestTools/example.taskset rms.trace
+
+This prints a summary per task and writes the trace, which is optional. The simulator shows the ideal
+schedule: scheduling and switching take no time. `make test-board` uses `simavr` instead, which runs the
+real firmware on a simulated chip, so its traces include the kernel's own work.
+
+The two differ where a job ideally finishes exactly at a release or a deadline. On the Uno it finishes
+slightly later, which can add a miss or a preemption, and that delay can carry over to later jobs.
+
+## Running on the Uno
+
+    make flash FIRMWARE=example_rms PORT=/dev/ttyUSB0
+    stty -F /dev/ttyUSB0 115200 raw -echo
+    timeout 10 cat /dev/ttyUSB0 > uno_rms.trace
+    python3 TestTools/check_trace.py --board TestTools/example.taskset uno_rms.trace
+
+Opening the port restarts the board, so the whole trace is captured. If uploading fails, try
+`BAUD=57600`, which older bootloaders use. The top of the `Makefile` lists the other firmwares.
+
+Kernel limits: 8 tasks, execution times up to 65,535 ticks, and ticks from 500 to 4,096
+microseconds (`KERNEL_TICK_US`).
+
+A job runs for exactly `C` ticks of processor time, and the kernel's own work comes on top. On the
+Uno, a job that would finish exactly at its deadline is therefore late.
 
 ## Model
 
