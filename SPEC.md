@@ -28,6 +28,8 @@ The clock is assumed to be 16 MHz, as on the original Uno, until it has been che
 - PC: `gcc -std=c99 -Wall -Wextra -O2`
 - Board: `avr-gcc -std=c99 -Wall -Wextra -O2 -mmcu=atmega328p -DF_CPU=16000000UL`
 
+`make test` builds and runs all tests on the PC. The Python tools need Python 3.7 or later and NumPy.
+
 Use the same optimization level for every measurement, and report it with the results.
 
 ## Model
@@ -89,6 +91,8 @@ CSV with a header line. Comment lines at the top name the task set and the polic
 
 - `core` is 0 except in multicore runs. For `release` and `miss` it is always 0.
 - On the Uno, `time` is rounded down to a whole tick.
+- `check_trace.py --board` therefore allows one tick of difference, and does not check execution
+  times or the order of events within a tick.
 - A run covers ticks 0 to `horizon`. At the horizon itself, only `complete` and `miss` are recorded.
 
 ## Scheduler interface
