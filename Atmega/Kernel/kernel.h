@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Preemptive kernel for the ATmega328P (B2). It runs one task set under one policy,
- * following the rules in SPEC.md. Every task has its own stack.
+ * A small preemptive kernel for the ATmega328P. It runs one task set until its horizon.
  */
 #ifndef KERNEL_H
 #define KERNEL_H
@@ -10,56 +9,37 @@
 #include <stdint.h>
 #include "../scheduler.h"
 
-#ifndef KERNEL_TICK_US
-#define KERNEL_TICK_US 1000
-#endif
-#define KERNEL_TICK_CYCLES (F_CPU / 1000000UL * KERNEL_TICK_US)
+/* One tick is 4 ms: long enough for the kernel's own work to be small in comparison. */
+#define TICK_CYCLES 64000
 
-#ifndef KERNEL_MAX_TASKS
-#define KERNEL_MAX_TASKS 8
-#endif
+/* A job of C ticks is busy for a little less, so that C also covers the kernel's work.
+ * Liu & Layland (1973) define C the same way. */
+#define ALLOWANCE_CYCLES 3000
 
-/* Bytes per task. A saved context takes 35 of them. */
-#ifndef KERNEL_STACK_SIZE
-#define KERNEL_STACK_SIZE 64
-#endif
+#define MAX_TASKS 8
 
 typedef struct {
-    uint16_t C;           /* execution time in ticks */
-    sched_time_t T;       /* period; for a one-time job, its relative deadline D */
-    sched_time_t release; /* one-time jobs only: when it is released */
-    bool once;
-} kernel_task_t;
+    uint16_t C, T;  /* execution time and period in ticks */
+    uint16_t first; /* release of the first job */
+} task_t;
+
+enum { COMPLETE, MISS, RELEASE, PREEMPT, RUN };
 
 typedef struct {
-    uint8_t task; /* index, so 0 is task 1 */
-    uint16_t job; /* counting from 1 */
-    uint16_t extra;
-} kernel_overrun_t;
+    uint8_t event, task;
+    uint16_t time;
+} log_entry_t;
 
-typedef struct {
-    const kernel_task_t *tasks;
-    uint8_t task_count; /* at most KERNEL_MAX_TASKS */
-    const kernel_overrun_t *overruns;
-    uint8_t overrun_count;
-    sched_time_t horizon;
-} kernel_taskset_t;
+#define LOG_SIZE 100
+extern log_entry_t event_log[LOG_SIZE];
+extern uint8_t log_count;
+extern bool logging; /* off while the cost of a preemption is measured */
 
-typedef int8_t (*kernel_policy_t)(const sched_task_t *tasks, uint8_t count, int8_t running);
+typedef int8_t (*policy_t)(const sched_task_t *tasks, uint8_t count, int8_t running);
 
-/* Run the task set from tick 0 to its horizon, then return. Interrupts are off afterwards. */
-void kernel_run(const kernel_taskset_t *set, kernel_policy_t policy);
+void kernel_run(const task_t *tasks, uint8_t count, uint16_t horizon, policy_t policy);
 
-/* Ticks since the run started, rounded down. */
-sched_time_t kernel_time(void);
-
-/* Bytes of a task's stack that the last run never used. 0 means it may have overflowed. */
-uint8_t kernel_unused_stack(uint8_t task);
-
-enum { KERNEL_COMPLETE, KERNEL_MISS, KERNEL_RELEASE, KERNEL_PREEMPT, KERNEL_RUN };
-
-/* The firmware provides this. The kernel calls it for every trace event, with
- * interrupts off, so it must be short. task is an index. */
-void kernel_event(uint8_t event, uint8_t task);
+/* Cycles from tick 0 to the last completion in the previous run. */
+extern uint32_t last_completion;
 
 #endif
