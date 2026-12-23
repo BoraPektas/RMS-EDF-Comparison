@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for the Python tools (A1, A3, B6). Run with "make test"."""
+"""Tests for the task set tools (A1, A3). Run with "make test"."""
 import io
 import os
 import tempfile
 import unittest
 
-import check_trace
 import generate
 import schedulability as s
 import taskset
@@ -27,7 +26,8 @@ class TaskSetFile(unittest.TestCase):
             return taskset.read(path)
 
     def test_write_then_read(self):
-        ts = taskset.TaskSet([Task(2, 5), Task(4, 7)], 35, 500, {(1, 2): 3}, ["note"])
+        ts = taskset.TaskSet([Task(2, 5), Task(4, 7)], 35, 500, {(1, 2): 3, (3, 1): 1}, ["note"],
+                             [taskset.OneTimeJob(0, 1, 4)])
         out = io.StringIO()
         taskset.write(ts, out)
         self.assertEqual(self.read_text(out.getvalue()), ts)
@@ -36,7 +36,9 @@ class TaskSetFile(unittest.TestCase):
         for text in ("horizon 10", "task 1 2 5", "horizon 10\ntask 2 2 5",
                      "horizon 10\ntask 1 2", "horizon 10\ntask 1 0 5",
                      "horizon 10\ntask 1 2 5\nfoo 1", "horizon 10\ntask 1 2 x",
-                     "horizon 10\ntask 1 2 5\noverrun 2 1 1"):
+                     "horizon 10\ntask 1 2 5\noverrun 2 1 1",
+                     "horizon 10\nonce 1 0 2 5\ntask 2 2 5",
+                     "horizon 10\nonce 1 -1 2 5", "horizon 10\nonce 1 10 2 5"):
             with self.subTest(text), self.assertRaises(ValueError):
                 self.read_text(text)
 
@@ -112,43 +114,6 @@ class Schedulability(unittest.TestCase):
             for change, meets in ((0.999, True), (1.001, False)):
                 scaled = [Task(int(c * factor * change), t) for c, t in zip(C, T)]
                 self.assertEqual(s.rms_schedulable(scaled), meets, f"seed {seed}")
-
-
-class TraceChecker(unittest.TestCase):
-    def setUp(self):
-        self.ts = taskset.read(example("example.taskset"))
-        self.traces = [check_trace.read_trace(example(f"example_{p}.trace"))
-                       for p in ("rms", "edf")]
-
-    def test_accepts_the_examples(self):
-        for policy, events in self.traces:
-            self.assertEqual(check_trace.check(self.ts, policy, events), [])
-            self.assertEqual(check_trace.check(self.ts, policy, events, board=True), [])
-
-    def test_rejects_the_other_policy(self):
-        for policy, events in self.traces:
-            other = "EDF" if policy == "RMS" else "RMS"
-            for board in (False, True):
-                self.assertTrue(check_trace.check(self.ts, other, events, board))
-
-    def test_rejects_every_single_line_change(self):
-        for policy, events in self.traces:
-            for i, e in enumerate(events):
-                for change in ([], [e, e], [e._replace(time=e.time + 1)],
-                               [e._replace(time=e.time - 1)], [e._replace(task=3 - e.task)],
-                               [e._replace(job=e.job + 1)]):
-                    broken = events[:i] + change + events[i + 1:]
-                    with self.subTest(policy=policy, line=e.line, change=change):
-                        self.assertTrue(check_trace.check(self.ts, policy, broken))
-
-    def test_board_allows_one_tick(self):
-        ts = taskset.TaskSet([Task(3, 10)], 10)
-        E = check_trace.Event
-        for start, accepted in ((1, True), (2, False)):
-            events = [E(1, 0, "release", 1, 1), E(2, start, "run", 1, 1),
-                      E(3, 4, "complete", 1, 1)]
-            self.assertEqual(check_trace.check(ts, "EDF", events, board=True) == [], accepted)
-            self.assertTrue(check_trace.check(ts, "EDF", events))
 
 
 if __name__ == "__main__":

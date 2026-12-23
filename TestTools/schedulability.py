@@ -5,6 +5,7 @@
     python3 schedulability.py example.taskset
 
 Overruns in the file are ignored: these tests cover normal execution times only.
+Files with one-time jobs are refused, because these tests assume periodic tasks.
 """
 import sys
 
@@ -75,7 +76,13 @@ def breakdown_utilization(C, T):
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: schedulability.py FILE.taskset")
-    tasks = taskset.read(sys.argv[1]).tasks
+    try:
+        ts = taskset.read(sys.argv[1])
+    except (OSError, ValueError) as e:
+        sys.exit(f"error: {e}")
+    if ts.once:
+        sys.exit("error: these tests cover periodic tasks only, not one-time jobs")
+    tasks = ts.tasks
     print(f"load                   {float(taskset.load(tasks)):.4f}")
     print(f"Liu & Layland bound    {liu_layland_bound(len(tasks)):.4f}")
     print(f"RMS breakdown load     "

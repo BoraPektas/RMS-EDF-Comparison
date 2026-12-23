@@ -12,7 +12,7 @@
 typedef uint32_t sched_time_t;
 
 typedef struct {
-    sched_time_t period;
+    sched_time_t period;   /* for a one-time job: its deadline relative to its release */
     sched_time_t deadline; /* absolute deadline of the oldest unfinished job */
     uint16_t pending;      /* released, unfinished jobs; 0 means not ready */
 } sched_task_t;
@@ -21,6 +21,9 @@ typedef struct {
 
 /* Set up a task whose first job is released at tick 0. No job is pending yet. */
 void sched_init(sched_task_t *task, sched_time_t period);
+
+/* Set up a one-time job, due deadline ticks after its release. Not pending yet. */
+void sched_init_once(sched_task_t *task, sched_time_t release, sched_time_t deadline);
 
 /* A new job of this task was released. */
 void sched_release(sched_task_t *task);
