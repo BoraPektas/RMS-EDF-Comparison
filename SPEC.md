@@ -1,0 +1,109 @@
+# Shared formats and scheduling rules
+
+Every tool in this project follows this file: the simulator, the Uno kernel, the
+task set generator and the trace checker. Changing a rule here changes the
+results, so agree on a change before making it.
+
+## Folder layout
+
+| Folder | Contents |
+| --- | --- |
+| `Simulator/` | Single-core and multicore simulators |
+| `TestTools/` | Task set generator, schedulability tests, trace checker, board tools, experiment runner, plots, and the example files |
+| `Atmega/` | `scheduler.h`, and the task table code that both schedulers share |
+| `Atmega/RMS/`, `Atmega/EDF/` | One selection rule each |
+| `Atmega/Kernel/` | Timer, context switch, stacks, workload and measurement |
+
+The simulator compiles the scheduler code from `Atmega/`, so that both platforms run the same
+code. **Only `Atmega/Kernel/` may use AVR headers, registers or assembly.** Everything else in
+`Atmega/` must be plain C99 that also compiles on a PC.
+
+## Board
+
+Uno-compatible board (not an original Arduino) with an Atmel ATmega328P: 2 KB SRAM, 32 KB flash.
+The clock is assumed to be 16 MHz, as on the original Uno, until it has been checked on the board.
+
+## Build settings
+
+- PC: `gcc -std=c99 -Wall -Wextra -O2`
+- Board: `avr-gcc -std=c99 -Wall -Wextra -O2 -mmcu=atmega328p -DF_CPU=16000000UL`
+
+Use the same optimization level for every measurement, and report it with the results.
+
+## Model
+
+- Tasks are independent, periodic and preemptive. Every first job is released at tick 0.
+- `C` is the execution time and `T` is the period. The deadline equals the period.
+- Job `k` of a task (counting from 1) is released at `(k-1)*T` and is due at `k*T`.
+- Time is a whole number of ticks. Each task set file says how long a tick is.
+
+## Scheduling rules
+
+1. **RMS:** the ready task with the shortest period runs. Equal periods: the lowest
+   task ID runs. This order never changes during a run.
+2. **EDF:** the ready job with the earliest absolute deadline runs. Equal deadlines: the
+   running job continues; if none of them is running, the lowest task ID runs.
+3. **Late jobs continue.** A job that misses its deadline keeps running until it is done and
+   keeps its original deadline. Jobs of the same task run in release order.
+4. **A miss** is a job that is unfinished at its deadline. Finishing exactly at the
+   deadline is on time. Each late job is reported once, at its deadline.
+5. **A preemption** is a started, unfinished job losing the processor to another job.
+   Switching after a job completes is not a preemption.
+
+### Order of events within one tick
+
+The simulator handles events at the same tick in this order:
+
+`complete`, `miss`, `release`, then the scheduling decision (`preempt`, `run`).
+
+Events of the same kind are ordered by task ID. On the Uno, events can fall between ticks, so
+the order of lines in its trace is the order in which they happened.
+
+## Task set file (`.taskset`)
+
+Plain text, one item per line. `#` starts a comment.
+
+| Line | Meaning |
+| --- | --- |
+| `tick_us <n>` | Length of one tick in microseconds. The simulator ignores it. |
+| `horizon <ticks>` | Length of the run |
+| `task <id> <C> <T>` | One task. IDs are 1, 2, 3... in order |
+| `overrun <task> <job> <extra>` | Optional. That job runs for `C + extra` ticks |
+
+The scheduler is not part of the file. The same file is run once with RMS and once with EDF.
+Generated files record the generator's settings and seed in comments.
+
+## Trace file (`.trace`)
+
+CSV with a header line. Comment lines at the top name the task set and the policy.
+
+`time,event,task,job,core`
+
+| Event | Meaning |
+| --- | --- |
+| `release` | The job becomes ready |
+| `run` | The job gets the processor, for the first time or again |
+| `preempt` | The job loses the processor before finishing |
+| `complete` | The job finishes |
+| `miss` | The job is unfinished at its deadline |
+
+- `core` is 0 except in multicore runs. For `release` and `miss` it is always 0.
+- On the Uno, `time` is rounded down to a whole tick.
+- A run covers ticks 0 to `horizon`. At the horizon itself, only `complete` and `miss` are recorded.
+
+## Scheduler interface
+
+`Atmega/scheduler.h` declares the only scheduling code the simulator and the Uno share. That code decides
+which task runs. It does not keep time, count execution or switch contexts; its caller does.
+
+Both policies scan all tasks and compare values of the same width. The trace checker must not use it.
+
+## Example
+
+`TestTools/example.taskset` has two tasks at 97.1% load. The expected traces are `example_rms.trace` and
+`example_edf.trace` in the same folder, covering one full 350-tick cycle.
+
+| | RMS | EDF |
+| --- | --- | --- |
+| Deadline misses | 1 (task 2, job 1, at tick 70) | 0 |
+| Preemptions | 5 | 1 |

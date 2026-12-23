@@ -1,0 +1,5 @@
+# Two tasks at 97.1% load. RMS misses a deadline and EDF does not.
+tick_us 1000
+horizon 350
+task 1 20 50
+task 2 40 70
