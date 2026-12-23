@@ -1,0 +1,14 @@
+{
+  "about": "Claim 3.2: average breakdown load of RMS, about 88% in Lehoczky, Sha & Ding (1989). NOT YET CHECKED against the paper: number of tasks, period range and how loads are drawn. The load given here does not matter, because the test scales it.",
+  "measure": "breakdown",
+  "sets": {
+    "type": "random",
+    "tasks": [2, 3, 5, 10, 20, 50],
+    "load": [0.5],
+    "periods": [1, 100],
+    "horizon": 100,
+    "repetitions": 1000,
+    "seed": 1,
+    "ticks_per_unit": 10000
+  }
+}

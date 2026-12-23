@@ -1,0 +1,10 @@
+{
+  "about": "Claim 3.6: the task set of Dhall & Liu (1978) misses a deadline at a load near 1, however many cores there are.",
+  "cores": [2, 3, 4, 5, 6, 7, 8],
+  "per_task": true,
+  "sets": {
+    "type": "dhall",
+    "period": 1000,
+    "horizon": 1001
+  }
+}

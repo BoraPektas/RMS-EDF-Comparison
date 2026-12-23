@@ -1,0 +1,6 @@
+# Buttazzo (2005): permanent overload, load 1.25. One time unit is one tick.
+tick_us 1000
+horizon 120
+task 1 4 8
+task 2 6 12
+task 3 5 20

@@ -1,0 +1,8 @@
+{
+  "about": "Claim 3.5: the permanent and transient overload examples of Buttazzo (2005).",
+  "per_task": true,
+  "sets": {
+    "type": "files",
+    "files": ["overload_permanent.taskset", "overload_transient.taskset"]
+  }
+}

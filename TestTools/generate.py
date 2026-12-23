@@ -37,15 +37,33 @@ def draw_periods(rng, n, periods, ticks_per_unit):
     return [rng.randint(low * ticks_per_unit, high * ticks_per_unit) for _ in range(n)]
 
 
+def dhall(cores, period=1000, horizon=None):
+    """The task set of Dhall & Liu (1978), which misses a deadline under global RMS and EDF.
+
+    One short task per core delays a long task whose deadline is only slightly later. The
+    total load approaches 1 as the period grows, however many cores there are.
+    """
+    # C = 2 is needed: with C = 1 the long task finishes exactly at its deadline under EDF.
+    tasks = [taskset.Task(2, period)] * cores + [taskset.Task(period, period + 1)]
+    return taskset.TaskSet(tasks, horizon or period + 1, comments=[
+        f"generate.py dhall cores={cores} period={period}"])
+
+
+MAX_DRAWS = 10_000
+
+
 def generate(seed, n, load, periods, horizon, ticks_per_unit=1000, tick_us=1000):
     """periods is (low, high) for a uniform distribution, or "primes"."""
     rng = random.Random(seed)
-    while True:
+    for _ in range(MAX_DRAWS):
         T = sorted(draw_periods(rng, n, periods, ticks_per_unit))
         # Rounding down keeps the load at or below its target.
         C = [int(u * t) for u, t in zip(uunifast(rng, n, load), T)]
         if min(C) > 0:  # otherwise a task rounded to nothing: draw the whole set again
             break
+    else:
+        raise ValueError("the load is too low for these periods: a task always rounds down "
+                         "to 0 ticks. Use more ticks per unit.")
     tasks = [taskset.Task(c, t) for c, t in zip(C, T)]
     shape = periods if periods == "primes" else f"uniform {periods[0]} {periods[1]}"
     return taskset.TaskSet(tasks, horizon * ticks_per_unit, tick_us, comments=[
@@ -80,7 +98,10 @@ def main():
     if a.tasks < 1 or a.load <= 0 or a.horizon < 1 or a.ticks_per_unit < 1 or a.tick_us < 1:
         p.error("all numbers must be positive")
 
-    ts = generate(a.seed, a.tasks, a.load, periods, a.horizon, a.ticks_per_unit, a.tick_us)
+    try:
+        ts = generate(a.seed, a.tasks, a.load, periods, a.horizon, a.ticks_per_unit, a.tick_us)
+    except ValueError as e:
+        p.error(str(e))
     if a.output:
         with open(a.output, "w") as f:
             taskset.write(ts, f)

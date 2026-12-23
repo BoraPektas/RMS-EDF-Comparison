@@ -48,6 +48,17 @@ real firmware on a simulated chip, so its traces include the kernel's own work.
 The two differ where a job ideally finishes exactly at a release or a deadline. On the Uno it finishes
 slightly later, which can add a miss or a preemption, and that delay can carry over to later jobs.
 
+`build/simulator -m 2 RMS FILE` runs the same task set on 2 cores.
+
+## Running an experiment
+
+    python3 TestTools/experiment.py TestTools/experiments/preemptions_load.json
+
+One command builds the simulator, makes the task sets, runs them all and writes `results/<name>/`:
+`results.csv` with the raw results, and `info.json` with the configuration, seed and code version. The
+same configuration and code always give the same `results.csv`. `experiment.py` describes the
+configuration file.
+
 ## Running on the Uno
 
     make flash FIRMWARE=example_rms PORT=/dev/ttyUSB0
@@ -87,6 +98,15 @@ Uno, a job that would finish exactly at its deadline is therefore late.
    deadline is on time. Each late job is reported once, at its deadline.
 5. **A preemption** is a started, unfinished job losing the processor to another job.
    Switching after a job completes is not a preemption.
+
+### Several cores
+
+Scheduling is global. On `m` cores the rules above choose the first `m` ready tasks instead of one:
+
+- A task never runs on two cores at once, so its jobs still run one after another.
+- EDF, equal deadlines: tasks that are already running go first, then the lowest task ID.
+- A task that keeps running stays on its core. The others get the lowest free core, in task ID order.
+- Moving to another core takes no time.
 
 ### Order of events within one tick
 

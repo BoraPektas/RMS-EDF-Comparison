@@ -62,6 +62,10 @@ class Generator(unittest.TestCase):
                     else:
                         self.assertTrue(10_000 <= t.T <= 100_000)
 
+    def test_impossible_load_is_refused(self):
+        with self.assertRaises(ValueError):
+            generate.generate(1, 10, 0.05, (10, 100), 1000, ticks_per_unit=1)
+
     def test_prime_periods_share_one_cycle(self):
         self.assertTrue(all(510510 % p == 0 for p in generate.PRIME_PERIODS))
 
