@@ -97,6 +97,24 @@ static void test_clock_wraparound(void)
     CHECK(sched_pick_edf(t, 2, SCHED_NONE), 0);
 }
 
+/* The two policies rank a one-time job differently: it is due later than the
+ * periodic job, but its relative deadline is shorter than the period. */
+static void test_one_time_job(void)
+{
+    sched_task_t t[2];
+
+    sched_init(&t[0], 50);
+    sched_init_once(&t[1], 30, 40);
+    CHECK(t[1].pending, 0);
+    CHECK(t[1].deadline, 70);
+    sched_release(&t[0]);
+    sched_release(&t[1]);
+    CHECK(sched_pick_rms(t, 2, 0), 1);
+    CHECK(sched_pick_edf(t, 2, 0), 0);
+    sched_complete(&t[1]);
+    CHECK(sched_pick_rms(t, 2, SCHED_NONE), 0);
+}
+
 int main(void)
 {
     test_task_table();
@@ -104,6 +122,7 @@ int main(void)
     test_policies_differ();
     test_ties();
     test_clock_wraparound();
+    test_one_time_job();
     printf("scheduler core: %s\n", failures ? "FAILED" : "ok");
     return failures != 0;
 }

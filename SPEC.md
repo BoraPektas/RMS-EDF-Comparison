@@ -28,21 +28,26 @@ The clock is assumed to be 16 MHz, as on the original Uno, until it has been che
 - PC: `gcc -std=c99 -Wall -Wextra -O2`
 - Board: `avr-gcc -std=c99 -Wall -Wextra -O2 -mmcu=atmega328p -DF_CPU=16000000UL`
 
-`make test` builds and runs all tests on the PC. The Python tools need Python 3.7 or later and NumPy.
+`make test` builds and runs all tests on the PC. The Python tools need Python 3.7 or later, and
+`schedulability.py` also needs NumPy.
 
 Use the same optimization level for every measurement, and report it with the results.
 
 ## Model
 
-- Tasks are independent, periodic and preemptive. Every first job is released at tick 0.
+- Tasks are independent, periodic and preemptive. The first job of every periodic task is released
+  at tick 0.
 - `C` is the execution time and `T` is the period. The deadline equals the period.
 - Job `k` of a task (counting from 1) is released at `(k-1)*T` and is due at `k*T`.
+- A task set can also contain one-time jobs. Each is released once, at a tick of its own, and is due
+  `D` ticks later. In traces it counts as a task with a single job.
 - Time is a whole number of ticks. Each task set file says how long a tick is.
 
 ## Scheduling rules
 
 1. **RMS:** the ready task with the shortest period runs. Equal periods: the lowest
-   task ID runs. This order never changes during a run.
+   task ID runs. This order never changes during a run. A one-time job has no period, so its
+   relative deadline `D` is used instead.
 2. **EDF:** the ready job with the earliest absolute deadline runs. Equal deadlines: the
    running job continues; if none of them is running, the lowest task ID runs.
 3. **Late jobs continue.** A job that misses its deadline keeps running until it is done and
@@ -69,7 +74,8 @@ Plain text, one item per line. `#` starts a comment.
 | --- | --- |
 | `tick_us <n>` | Length of one tick in microseconds. The simulator ignores it. |
 | `horizon <ticks>` | Length of the run |
-| `task <id> <C> <T>` | One task. IDs are 1, 2, 3... in order |
+| `task <id> <C> <T>` | One periodic task. IDs are 1, 2, 3... in order |
+| `once <id> <release> <C> <D>` | Optional. A one-time job, due `D` ticks after its release. IDs continue after the last `task` |
 | `overrun <task> <job> <extra>` | Optional. That job runs for `C + extra` ticks |
 
 The scheduler is not part of the file. The same file is run once with RMS and once with EDF.

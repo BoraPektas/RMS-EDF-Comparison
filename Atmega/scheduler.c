@@ -11,6 +11,13 @@ void sched_init(sched_task_t *task, sched_time_t period)
     task->pending = 0;
 }
 
+void sched_init_once(sched_task_t *task, sched_time_t release, sched_time_t deadline)
+{
+    task->period = deadline; /* RMS ranks a one-time job by its relative deadline */
+    task->deadline = release + deadline;
+    task->pending = 0;
+}
+
 void sched_release(sched_task_t *task)
 {
     task->pending++;

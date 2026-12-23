@@ -6,6 +6,7 @@ CORE = Atmega/scheduler.c Atmega/RMS/rms.c Atmega/EDF/edf.c
 test: build/test_scheduler
 	./build/test_scheduler
 	python3 TestTools/test_tools.py
+	python3 TestTools/test_check_trace.py
 
 build/test_scheduler: TestTools/test_scheduler.c $(CORE) Atmega/scheduler.h
 	mkdir -p build

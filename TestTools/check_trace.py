@@ -5,7 +5,8 @@
     python3 check_trace.py example.taskset example_rms.trace
     python3 check_trace.py --board example.taskset uno.trace
 
-This is the independent check on the scheduler core, so it shares no code with Atmega/.
+This is the independent check on the scheduler core, so it shares no code with Atmega/ or
+with the other tools, and reads task set files itself.
 It replays the trace line by line, works out for itself which job should be running,
 and reports every difference.
 
@@ -16,13 +17,83 @@ the Uno fall between ticks.
 import argparse
 import sys
 from collections import namedtuple
-
-import taskset
+from dataclasses import dataclass, field
 
 Event = namedtuple("Event", "line time kind task job")
 
 COLUMNS = "time,event,task,job,core"
 ORDER = {"complete": 0, "miss": 1, "release": 2, "preempt": 3, "run": 4}
+
+
+@dataclass
+class Task:
+    C: int            # execution time
+    T: int            # period; for a one-time job, its relative deadline
+    first: int = 0    # release of the first job
+    once: bool = False
+
+    def release(self, job):
+        return self.first + (job - 1) * self.T
+
+    def due(self, job):
+        return self.first + job * self.T
+
+    def jobs_released_before(self, time):
+        return 1 if self.once else -(-time // self.T)
+
+    def jobs_due_by(self, time):
+        due = max(0, (time - self.first) // self.T)
+        return min(due, 1) if self.once else due
+
+
+@dataclass
+class TaskSet:
+    horizon: int = 0
+    tasks: list = field(default_factory=list)     # tasks[0] is task 1
+    overruns: dict = field(default_factory=dict)  # (task, job) -> extra ticks
+
+    def execution_time(self, task, job):
+        return self.tasks[task - 1].C + self.overruns.get((task, job), 0)
+
+
+def read_taskset(path):
+    ts = TaskSet()
+    arguments = {"tick_us": 1, "horizon": 1, "task": 3, "once": 4, "overrun": 3}
+    with open(path) as f:
+        for number, line in enumerate(f, 1):
+            words = line.partition("#")[0].split()
+            if not words:
+                continue
+            key = words[0]
+            try:
+                values = [int(w) for w in words[1:]]
+                if len(values) != arguments.get(key):
+                    raise ValueError("unknown item or wrong number of values")
+                if any(v < 1 for i, v in enumerate(values) if (key, i) != ("once", 1)):
+                    raise ValueError("values must be at least 1")
+                if key in ("task", "once") and values[0] != len(ts.tasks) + 1:
+                    raise ValueError("IDs must be 1, 2, 3... in order")
+                if key == "horizon":
+                    ts.horizon = values[0]
+                elif key == "task":
+                    if ts.tasks and ts.tasks[-1].once:
+                        raise ValueError("periodic tasks come before one-time jobs")
+                    ts.tasks.append(Task(values[1], values[2]))
+                elif key == "once":
+                    if values[1] < 0:
+                        raise ValueError("a release cannot be negative")
+                    ts.tasks.append(Task(values[2], values[3], values[1], once=True))
+                elif key == "overrun":
+                    ts.overruns[values[0], values[1]] = values[2]
+            except ValueError as e:
+                raise ValueError(f"{path}:{number}: {e}") from None
+    if not ts.tasks or not ts.horizon:
+        raise ValueError(f"{path}: needs a horizon and at least one task")
+    if any(t.first >= ts.horizon for t in ts.tasks):
+        raise ValueError(f"{path}: a one-time job is released after the horizon")
+    if any(task > len(ts.tasks) for task, _ in ts.overruns):
+        raise ValueError(f"{path}: overrun for a task that does not exist")
+    return ts
 
 
 def read_trace(path):
@@ -79,7 +150,7 @@ class Checker:
             return min(ready, key=lambda i: (self.ts.tasks[i - 1].T, i), default=None)
         current = self.running or self.preempted
         return min(ready, default=None, key=lambda i: (
-            (self.completed[i] + 1) * self.ts.tasks[i - 1].T, i != current, i))
+            self.ts.tasks[i - 1].due(self.completed[i] + 1), i != current, i))
 
     def advance(self, time, line):
         """Time moves on: the right job must have had the processor."""
@@ -116,12 +187,12 @@ class Checker:
         return self.errors
 
     def on_release(self, e):
-        T = self.ts.tasks[e.task - 1].T
+        release = self.ts.tasks[e.task - 1].release(e.job)
         if e.job != self.released[e.task] + 1:
             self.error(e.line, f"task {e.task} releases job {e.job}, "
                                f"expected job {self.released[e.task] + 1}")
-        if e.time != (e.job - 1) * T:
-            self.error(e.line, f"release belongs at tick {(e.job - 1) * T}")
+        if e.time != release:
+            self.error(e.line, f"release belongs at tick {release}")
         self.check_misses_reported(e.task, e.line)
         self.released[e.task] = e.job
 
@@ -145,10 +216,12 @@ class Checker:
         need, used = self.ts.execution_time(e.task, e.job), self.used.get((e.task, e.job), 0)
         if not self.board and used != need:
             self.error(e.line, f"task {e.task} job {e.job} ran for {used} ticks, needs {need}")
+        if self.now > self.ts.tasks[e.task - 1].due(e.job):
+            self.check_miss_reported(e.task, e.job, e.line)
         self.completed[e.task] = e.job
 
     def on_miss(self, e):
-        due = e.job * self.ts.tasks[e.task - 1].T
+        due = self.ts.tasks[e.task - 1].due(e.job)
         if e.time != due:
             self.error(e.line, f"task {e.task} job {e.job} is due at tick {due}")
         if not self.completed[e.task] < e.job <= self.released[e.task]:
@@ -174,11 +247,15 @@ class Checker:
 
     def check_misses_reported(self, task, line):
         """Every job that is due by now is either completed or reported as a miss."""
-        for job in range(self.completed[task] + 1, self.now // self.ts.tasks[task - 1].T + 1):
-            if (task, job) not in self.missed:
-                self.missed.add((task, job))
-                self.error(line, f"task {task} job {job} missed its deadline, but no miss "
-                                 f"is reported")
+        due = self.ts.tasks[task - 1].jobs_due_by(self.now)
+        for job in range(self.completed[task] + 1, due + 1):
+            self.check_miss_reported(task, job, line)
+
+    def check_miss_reported(self, task, job, line):
+        if (task, job) not in self.missed:
+            self.missed.add((task, job))
+            self.error(line, f"task {task} job {job} missed its deadline, but no miss "
+                             f"is reported")
 
     def finish(self, line):
         """The trace ended: look for events that should have been there."""
@@ -189,7 +266,7 @@ class Checker:
             if used >= self.ts.execution_time(self.running, job):
                 self.error(line, f"task {self.running} job {job} never completes")
         for i, t in enumerate(self.ts.tasks, 1):
-            jobs = -(-self.ts.horizon // t.T)
+            jobs = t.jobs_released_before(self.ts.horizon)
             if self.released[i] != jobs:
                 self.error(line, f"task {i} releases {self.released[i]} jobs, expected {jobs}")
             self.check_misses_reported(i, line)
@@ -211,7 +288,7 @@ def main():
     p.add_argument("trace")
     a = p.parse_args()
     try:
-        ts = taskset.read(a.taskset)
+        ts = read_taskset(a.taskset)
         policy, events = read_trace(a.trace)
     except (OSError, ValueError) as e:
         sys.exit(f"error: {e}")
