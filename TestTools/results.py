@@ -224,7 +224,7 @@ def rounding(directory):
         over = [x > 1 for x in real[version, 10, 0.95]] or [False]
         say(f"  Also: {name}: {low[0]:.1f} +- {low[1]:.1f} at 0.85, {high[0]:.1f} +- {high[1]:.1f} at "
             f"0.95, where {mean(over):.0%} of the sets are above 100% load")
-    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 4), sharey=False)
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
     styles = zip(names, (EDF_COLOR, "#4a3aa7", "#1baf7a", "#b58a00"), "sov^")
     for version, color, marker in styles:
         loads = sorted(load for v, n, load in counts if (v, n) == (version, 10))
@@ -235,14 +235,10 @@ def rounding(directory):
                   marker)
     style(left, "Target load, 10 tasks", "Mean EDF preemptions per 1,000 units")
     style(right, "Number of tasks, target load 0.90")
-    left.set_ylim(bottom=0)
+    left.set_ylim(0, 190)  # room for the legend
     right.set_ylim(bottom=0)
-    figure.legend(*left.get_legend_handles_labels(), loc="outside upper center", ncols=2,
-                  frameon=False)
-    figure.tight_layout(rect=(0, 0, 1, 0.86))
-    figure.savefig(os.path.join(directory, "rounding.png"), dpi=200)
-    plt.close(figure)
-    page.append('<img src="rounding.png" alt="">')
+    left.legend(frameon=False, fontsize=8)
+    save(figure, directory, "rounding.png")
 
 
 def overhead(directory, rows, uno_file):
@@ -281,10 +277,11 @@ def board(directory, uno_file):
     schedules = draw_schedule.read([uno_file])[-2:]
     draw_schedule.draw(schedules, os.path.join(directory, "schedule.png"))
     page.append('<img src="schedule.png" alt="">')
+    figure_1 = {"RMS": (1, 5), "EDF": (0, 1)}
     for policy, events in schedules:
-        missed, preempted = (sum(e[1] == kind for e in events) for kind in ("miss", "preempt"))
-        verdict(f"{policy} on the board matches Buttazzo's Figure 1", (missed, preempted) == {"RMS": (1, 5), "EDF": (0, 1)}[policy],
-                f"missed {missed}, preemptions {preempted}")
+        counts = tuple(sum(e[1] == kind for e in events) for kind in ("miss", "preempt"))
+        verdict(f"{policy} on the board matches Buttazzo's Figure 1", counts == figure_1[policy],
+                f"missed {counts[0]}, preemptions {counts[1]}")
 
 
 def overload(directory):

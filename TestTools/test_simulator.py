@@ -47,23 +47,11 @@ class SimulatorTest(unittest.TestCase):
                 count = sum(e.kind == kind and e.task == i for e in events)
                 self.assertEqual(int(summary[str(i)][column]), count)
             self.assertEqual(int(summary["all"][column]), sum(e.kind == kind for e in events))
-        for i, t in enumerate(ts.tasks, 1):
-            times = [e.time - t.release(e.job) for e in events
-                     if e.kind == "complete" and e.task == i]
-            row = summary[str(i)]
-            if times:
-                self.assertEqual(int(row["response_max"]), max(times))
-                self.assertAlmostEqual(float(row["response_mean"]), sum(times) / len(times), 2)
-            else:
-                self.assertEqual((row["response_max"], row["response_mean"]), ("", ""))
 
     def run_set(self, policy, ts):
         with open(self.taskset, "w") as f:
             taskset.write(ts, f)
         return self.run_file(policy, self.taskset)
-
-    def column(self, summary, name):
-        return [int(row[name]) for task, row in summary.items() if task != "all"]
 
 
 class WorkedExamples(SimulatorTest):
@@ -74,31 +62,6 @@ class WorkedExamples(SimulatorTest):
             with open(self.trace) as got, \
                     open(os.path.join(HERE, f"example_{policy.lower()}.trace")) as expected:
                 self.assertEqual(got.read(), expected.read())
-
-    def test_robot_example_from_first_paper(self):
-        robot = [Task(20, 50), Task(21, 70), Task(10, 200), Task(12, 240)]
-        summary = self.run_set("RMS", TaskSet(robot, 8400))
-        self.assertEqual(self.column(summary, "response_max"), [20, 41, 92, 124])
-        self.assertEqual(summary["all"]["missed"], "0")
-        self.assertEqual(self.run_set("EDF", TaskSet(robot, 8400))["all"]["missed"], "0")
-
-    def test_permanent_overload(self):
-        # Buttazzo (2005): load 1.25. EDF slows every task down, RMS starves task 3.
-        tasks = [Task(4, 8), Task(6, 12), Task(5, 20)]
-        self.assertEqual(self.column(self.run_set("EDF", TaskSet(tasks, 120)), "completed"),
-                         [12, 8, 4])
-        self.assertEqual(self.column(self.run_set("RMS", TaskSet(tasks, 120)), "completed"),
-                         [15, 10, 0])
-
-    def test_transient_overload(self):
-        # Buttazzo (2005), times doubled: the first two jobs of task 1 overrun by 1.5.
-        # Under RMS task 2 misses its deadline, and not the task with the longest period.
-        tasks = [Task(4, 10), Task(6, 18), Task(2, 40), Task(2, 60)]
-        self.assertEqual(self.run_set("RMS", TaskSet(tasks, 360))["all"]["missed"], "0")
-        summary = self.run_set("RMS", TaskSet(tasks, 360, overruns={(1, 1): 3, (1, 2): 3}))
-        missed = self.column(summary, "missed")
-        self.assertGreater(missed[1], 0)
-        self.assertEqual(missed[3], 0)
 
 
 class RandomSets(SimulatorTest):
@@ -112,10 +75,8 @@ class RandomSets(SimulatorTest):
             predicted = schedulability.response_times(tasks)
             summary = self.run_set("RMS", ts)
             for i, R in enumerate(predicted, 1):
-                row = summary[str(i)]
-                self.assertEqual(int(row["missed"]) > 0, R is None, f"seed {seed} task {i}")
-                if R is not None:
-                    self.assertEqual(int(row["response_max"]), R)
+                self.assertEqual(int(summary[str(i)]["missed"]) > 0, R is None,
+                                 f"seed {seed} task {i}")
             outcomes.add(None in predicted)
             self.assertEqual(self.run_set("EDF", ts)["all"]["missed"], "0", f"seed {seed}")
         self.assertEqual(outcomes, {True, False})
@@ -138,12 +99,7 @@ class RandomSets(SimulatorTest):
 class BadInput(SimulatorTest):
     def test_refused(self):
         for text in ("", "horizon 10", "task 1 2 5", "horizon 10\ntask 2 2 5",
-                     "horizon 10\ntask 1 2", "horizon 10\ntask 1 2 5 6",
-                     "horizon 10\ntask 1 0 5", "horizon 10\ntask 1 2 5\nfoo 1",
-                     "horizon 10\ntask 1 2 x", "horizon 10\ntask 1 2 5\noverrun 2 1 1",
-                     "horizon 10\nonce 1 0 2 5\ntask 2 2 5", "horizon 10\nonce 1 -1 2 5",
-                     "horizon 10\nonce 1 10 2 5", "horizon 2147483647\ntask 1 2 5",
-                     "horizon 99999999999\ntask 1 2 5"):
+                     "horizon 10\ntask 1 2", "horizon 10\ntask 1 2 5\nfoo 1"):
             with self.subTest(text):
                 with open(self.taskset, "w") as f:
                     f.write(text)

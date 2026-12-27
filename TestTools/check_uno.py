@@ -27,7 +27,7 @@ def main():
     parts = dict(zip(("RMS", "EDF"), text.split("# policy ")[1:]))
     for policy, part in parts.items():
         found = sorted(line.strip() for line in re.findall(r"^\d+,.*", part, re.M))
-        correct = sorted(f"{e.time},{e.kind},{e.task},{e.job},0"
+        correct = sorted(f"{e.time},{e.kind},{e.task},{e.job}"
                          for e in correct_schedule(read_taskset(EXAMPLE), policy))
         for line in sorted(set(found) ^ set(correct)):
             print(f"{policy}: {'not expected' if line in found else 'missing'}: {line}")

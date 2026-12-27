@@ -7,7 +7,6 @@ import check_trace
 import draw_schedule
 import experiments
 import results
-import taskset
 from taskset import Task, TaskSet
 
 HERE = os.path.dirname(os.path.abspath(__file__))

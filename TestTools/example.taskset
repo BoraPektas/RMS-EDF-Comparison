@@ -1,5 +1,4 @@
 # Buttazzo (2005), Figure 1: 97.1% load. RMS misses a deadline and EDF does not.
-tick_us 4000
 horizon 35
 task 1 2 5
 task 2 4 7
