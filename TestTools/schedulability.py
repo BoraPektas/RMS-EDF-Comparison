@@ -1,27 +1,11 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Schedulability tests (A3): predict deadline misses without running a schedule.
-
-    python3 schedulability.py example.taskset
-
-Overruns in the file are ignored: these tests cover normal execution times only.
-Files with one-time jobs are refused, because these tests assume periodic tasks.
-"""
-import sys
-
+"""Formulas that predict missed deadlines without running a schedule."""
 import numpy as np
-
-import taskset
 
 
 def liu_layland_bound(n):
     """RMS never misses a deadline at or below this load (Liu & Layland, 1973)."""
     return n * (2 ** (1 / n) - 1)
-
-
-def edf_schedulable(tasks):
-    """Exact test for deadlines equal to periods (Liu & Layland, 1973)."""
-    return taskset.load(tasks) <= 1
 
 
 def rms_order(tasks):
@@ -71,28 +55,3 @@ def breakdown_utilization(C, T):
         releases = -(-times[:, None] // T[:i + 1])  # ceil(t / Tj) in whole numbers
         tightest = max(tightest, (releases @ C[:i + 1] / times).min())
     return float((C / T).sum() / tightest)
-
-
-def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: schedulability.py FILE.taskset")
-    try:
-        ts = taskset.read(sys.argv[1])
-    except (OSError, ValueError) as e:
-        sys.exit(f"error: {e}")
-    if ts.once:
-        sys.exit("error: these tests cover periodic tasks only, not one-time jobs")
-    tasks = ts.tasks
-    print(f"load                   {float(taskset.load(tasks)):.4f}")
-    print(f"Liu & Layland bound    {liu_layland_bound(len(tasks)):.4f}")
-    print(f"RMS breakdown load     "
-          f"{breakdown_utilization([t.C for t in tasks], [t.T for t in tasks]):.4f}")
-    print(f"RMS meets deadlines    {'yes' if rms_schedulable(tasks) else 'no'}")
-    print(f"EDF meets deadlines    {'yes' if edf_schedulable(tasks) else 'no'}")
-    print("\ntask  C  T  RMS response time")
-    for i, (t, R) in enumerate(zip(tasks, response_times(tasks)), 1):
-        print(f"{i}  {t.C}  {t.T}  {'misses' if R is None else R}")
-
-
-if __name__ == "__main__":
-    main()

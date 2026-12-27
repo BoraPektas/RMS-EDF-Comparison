@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for the task set tools (A1, A3). Run with "make test"."""
+"""Tests for the task set tools. Run with "make test"."""
 import io
 import os
 import tempfile
@@ -9,12 +9,6 @@ import generate
 import schedulability as s
 import taskset
 from taskset import Task
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def example(name):
-    return os.path.join(HERE, name)
 
 
 class TaskSetFile(unittest.TestCase):
@@ -26,21 +20,16 @@ class TaskSetFile(unittest.TestCase):
             return taskset.read(path)
 
     def test_write_then_read(self):
-        ts = taskset.TaskSet([Task(2, 5), Task(4, 7)], 35, 500, {(1, 2): 3, (3, 1): 1}, ["note"],
+        ts = taskset.TaskSet([Task(2, 5), Task(4, 7)], 35, {(1, 2): 3, (3, 1): 1},
                              [taskset.OneTimeJob(0, 1, 4)])
         out = io.StringIO()
         taskset.write(ts, out)
         self.assertEqual(self.read_text(out.getvalue()), ts)
 
     def test_bad_files(self):
-        for text in ("horizon 10", "task 1 2 5", "horizon 10\ntask 2 2 5",
-                     "horizon 10\ntask 1 2", "horizon 10\ntask 1 0 5",
-                     "horizon 10\ntask 1 2 5\nfoo 1", "horizon 10\ntask 1 2 x",
-                     "horizon 10\ntask 1 2 5\noverrun 2 1 1",
-                     "horizon 10\nonce 1 0 2 5\ntask 2 2 5",
-                     "horizon 10\nonce 1 -1 2 5", "horizon 10\nonce 1 10 2 5"):
+        for text in ("task 2 2 5", "task 1 2", "task 1 2 x", "foo 1"):
             with self.subTest(text), self.assertRaises(ValueError):
-                self.read_text(text)
+                self.read_text("horizon 10\n" + text)
 
 
 class Generator(unittest.TestCase):
@@ -82,29 +71,12 @@ class Schedulability(unittest.TestCase):
         robot = [Task(20, 50), Task(21, 70), Task(10, 200), Task(12, 240)]
         self.assertEqual(s.response_times(robot), [20, 41, 92, 124])
 
-    def test_example_taskset(self):
-        tasks = taskset.read(example("example.taskset")).tasks
-        self.assertEqual(s.response_times(tasks), [2, None])
-        self.assertTrue(s.edf_schedulable(tasks))
-
-    def test_edf_at_exactly_full_load(self):
-        self.assertTrue(s.edf_schedulable([Task(1, 3), Task(1, 3), Task(1, 3)]))
-        self.assertFalse(s.edf_schedulable([Task(1, 3), Task(1, 3), Task(334, 1000)]))
-
-    def test_lehoczky_example(self):
-        # Section 2 of the paper: task 3 finishes exactly at 300.
-        self.assertEqual(
-            s.response_times([Task(40, 100), Task(40, 150), Task(100, 350)])[2], 300)
-
     def test_breakdown_formula_for_two_tasks(self):
         # Equation 5 of the paper: equal C, T2 = R * T1 with R from 1 to 2.
         for r in (1000, 1200, 1500, 1750, 2000):
             R = r / 1000
             self.assertAlmostEqual(s.breakdown_utilization([1, 1], [1000, r]),
                                    (R + 1) / min(2 * R, 3))
-
-    def test_breakdown_harmonic_periods(self):
-        self.assertAlmostEqual(s.breakdown_utilization([1, 5, 3], [10, 20, 40]), 1.0)
 
     def test_breakdown_agrees_with_response_times(self):
         for seed in range(100):

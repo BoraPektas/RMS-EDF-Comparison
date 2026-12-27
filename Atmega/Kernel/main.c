@@ -33,13 +33,13 @@ static void print_trace(const char *name, policy_t policy)
     uint8_t released[2] = { 0 }, completed[2] = { 0 };
 
     kernel_run(example, 2, 35, policy);
-    printf_P(PSTR("# policy %s\ntime,event,task,job,core\n"), name);
+    printf_P(PSTR("# policy %s\ntime,event,task,job\n"), name);
     for (uint8_t i = 0; i < log_count; i++) {
         uint8_t event = event_log[i].event, task = event_log[i].task;
 
         if (event == RELEASE)
             released[task]++;
-        printf_P(PSTR("%u,%S,%u,%u,0\n"), event_log[i].time, names[event], task + 1,
+        printf_P(PSTR("%u,%S,%u,%u\n"), event_log[i].time, names[event], task + 1,
                  event == RELEASE || event == MISS ? released[task] : completed[task] + 1);
         if (event == COMPLETE)
             completed[task]++;

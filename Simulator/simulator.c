@@ -7,16 +7,12 @@
  *
  * Prints a CSV summary with one line per task and a line of totals:
  *
- *     task,released,completed,missed,preempted,response_max,response_mean
- *
- * Response times are in ticks, from release to completion, over completed jobs only.
- * They are empty when no job completed, and in the line of totals.
+ *     task,released,completed,missed,preempted
  *
  * The scheduler core in Atmega/ decides which task runs. This file keeps the time and
  * counts execution. It jumps from event to event, so long runs do not cost more per tick.
  */
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "../Atmega/scheduler.h"
@@ -27,7 +23,6 @@ typedef int8_t (*pick_fn)(const sched_task_t *tasks, uint8_t count, int8_t runni
 typedef struct {
     uint32_t released, completed, missed, preempted;
     uint64_t remaining; /* execution left for the oldest unfinished job */
-    uint64_t response_max, response_sum;
 } state_t;
 
 static taskset_t ts;
@@ -38,8 +33,7 @@ static FILE *trace;
 static void event(uint32_t time, const char *kind, int task, uint32_t job)
 {
     if (trace)
-        fprintf(trace, "%lu,%s,%d,%lu,0\n", (unsigned long)time, kind, task + 1,
-                (unsigned long)job);
+        fprintf(trace, "%lu,%s,%d,%lu\n", (unsigned long)time, kind, task + 1, (unsigned long)job);
 }
 
 /* 64 bits, because the job after the last one can lie beyond the 32-bit range. */
@@ -83,25 +77,15 @@ static uint32_t next_event(uint32_t now, int running)
 static void complete(uint32_t now, int i)
 {
     state_t *s = &state[i];
-    uint64_t response;
 
     s->completed++;
     event(now, "complete", i, s->completed);
-    response = now - release_time(i, s->completed);
-    s->response_sum += response;
-    if (response > s->response_max)
-        s->response_max = response;
     sched_complete(&table[i]);
     s->remaining = taskset_execution_time(&ts, i, s->completed + 1);
 }
 
 static void release(uint32_t now, int i)
 {
-    if (table[i].pending == UINT16_MAX) {
-        fprintf(stderr, "error: task %d has too many unfinished jobs at tick %lu\n", i + 1,
-                (unsigned long)now);
-        exit(1);
-    }
     state[i].released++;
     event(now, "release", i, state[i].released);
     sched_release(&table[i]);
@@ -158,35 +142,20 @@ static void print_summary(void)
 {
     state_t total = {0};
 
-    printf("task,released,completed,missed,preempted,response_max,response_mean\n");
+    printf("task,released,completed,missed,preempted\n");
     for (int i = 0; i < ts.count; i++) {
         const state_t *s = &state[i];
-        printf("%d,%lu,%lu,%lu,%lu,", i + 1, (unsigned long)s->released,
+        printf("%d,%lu,%lu,%lu,%lu\n", i + 1, (unsigned long)s->released,
                (unsigned long)s->completed, (unsigned long)s->missed,
                (unsigned long)s->preempted);
-        if (s->completed > 0)
-            printf("%lu,%.3f\n", (unsigned long)s->response_max,
-                   (double)s->response_sum / s->completed);
-        else
-            printf(",\n");
         total.released += s->released;
         total.completed += s->completed;
         total.missed += s->missed;
         total.preempted += s->preempted;
     }
-    printf("all,%lu,%lu,%lu,%lu,,\n", (unsigned long)total.released,
+    printf("all,%lu,%lu,%lu,%lu\n", (unsigned long)total.released,
            (unsigned long)total.completed, (unsigned long)total.missed,
            (unsigned long)total.preempted);
-}
-
-static const char *file_name(const char *path)
-{
-    const char *name = path;
-
-    for (; *path; path++)
-        if (*path == '/' || *path == '\\')
-            name = path + 1;
-    return name;
 }
 
 int main(int argc, char **argv)
@@ -211,20 +180,13 @@ int main(int argc, char **argv)
             fprintf(stderr, "error: %s: cannot write the file\n", argv[3]);
             return 1;
         }
-        fprintf(trace, "# taskset %s\n# policy %s\ntime,event,task,job,core\n",
-                file_name(argv[2]), argv[1]);
+        fprintf(trace, "# policy %s\ntime,event,task,job\n", argv[1]);
     }
 
     simulate(pick);
 
-    if (trace) {
-        int failed = ferror(trace);
-        if (fclose(trace) != 0 || failed) {
-            fprintf(stderr, "error: %s: cannot write the file\n", argv[3]);
-            return 1;
-        }
-    }
+    if (trace)
+        fclose(trace);
     print_summary();
-    free(ts.overruns);
     return 0;
 }

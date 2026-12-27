@@ -24,7 +24,7 @@ def read(paths):
             text += f.read()
     result = []
     for part in text.split("# policy ")[1:]:
-        events = re.findall(r"^(\d+),([a-z]+),(\d+),(\d+),0", part, re.M)
+        events = re.findall(r"^(\d+),([a-z]+),(\d+),(\d+)$", part, re.M)
         result.append((part[:3], [(int(t), kind, int(i), int(j)) for t, kind, i, j in events]))
     return result
 

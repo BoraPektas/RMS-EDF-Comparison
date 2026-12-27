@@ -85,14 +85,13 @@ A `.taskset` file has one item per line, and `#` starts a comment:
 
 | Line | Meaning |
 | --- | --- |
-| `tick_us <n>` | Length of a tick in microseconds, for information only |
 | `horizon <ticks>` | Length of the run |
 | `task <id> <C> <T>` | A periodic task. IDs are 1, 2, 3... in order |
 | `once <id> <release> <C> <D>` | A one-time job. IDs continue after the last `task` |
 | `overrun <task> <job> <extra>` | That job runs for `C + extra` ticks |
 
-A `.trace` file is CSV with the columns `time,event,task,job,core`. The events are `release`, `run`,
-`preempt`, `complete` and `miss`. `core` is always 0.
+A `.trace` file is CSV with the columns `time,event,task,job`. The events are `release`, `run`,
+`preempt`, `complete` and `miss`.
 
 ## On the Uno
 

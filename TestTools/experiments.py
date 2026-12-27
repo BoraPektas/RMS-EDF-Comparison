@@ -69,10 +69,10 @@ def bound_run(test, policy, n, load, seed):
         C = [later - t for t, later in zip(T, T[1:])]
         if load == "1% more":
             C = [math.ceil(c * 1.01) for c in C]
-        ts = TaskSet([Task(c, t) for c, t in zip(C, T)], T[n - 1], UNIT)
+        ts = TaskSet([Task(c, t) for c, t in zip(C, T)], T[n - 1])
     elif test == "bound":
         ts = generate.generate(seed, n, schedulability.liu_layland_bound(n), UNIFORM, 100)
-        ts = TaskSet(ts.tasks, max(t.T for t in ts.tasks), ts.tick_us)
+        ts = TaskSet(ts.tasks, max(t.T for t in ts.tasks))
     else:
         ts = generate.generate(seed, n, load, "primes", LONG)
     return test, policy, n, load, seed, simulate(policy, ts)["all"]["missed"]
@@ -118,7 +118,7 @@ def preemptions(sets):
 def rounded(ts):
     """The same task set with every time rounded to whole units, and at least 1."""
     return TaskSet([Task(max(1, round(t.C / UNIT)), round(t.T / UNIT)) for t in ts.tasks],
-                   ts.horizon // UNIT, ts.tick_us * UNIT)
+                   ts.horizon // UNIT)
 
 
 def rounding_run(version, n, load, seed):
@@ -178,7 +178,7 @@ def ready(sets):
 # 3.5 Overload behavior
 
 def units(tasks, horizon, **more):
-    return TaskSet([Task(round(C * UNIT), T * UNIT) for C, T in tasks], horizon * UNIT, UNIT, **more)
+    return TaskSet([Task(round(C * UNIT), T * UNIT) for C, T in tasks], horizon * UNIT, **more)
 
 
 DOMINO = [OneTimeJob(0, C * UNIT, D * UNIT) for C, D in ((3, 3), (2, 5), (2, 7), (2, 9))]

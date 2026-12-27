@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Reads .taskset files for the simulators. The format is described in SPEC.md.
+ * Reads .taskset files for the simulator. The format is described in SPEC.md.
  */
 #ifndef TASKSET_H
 #define TASKSET_H
 
 #include <stdint.h>
 
-#define MAX_TASKS 127 /* the scheduler core returns a task index as int8_t */
+#define MAX_TASKS 100
+#define MAX_OVERRUNS 10
 
 typedef struct {
     uint32_t C;
@@ -22,10 +23,9 @@ typedef struct {
 
 typedef struct {
     uint32_t horizon;
-    int count;
+    int count, overrun_count;
     task_spec_t tasks[MAX_TASKS]; /* tasks[0] is task 1 */
-    int overrun_count;
-    overrun_t *overruns;
+    overrun_t overruns[MAX_OVERRUNS];
 } taskset_t;
 
 /* Prints the problem and exits if the file is not valid. */

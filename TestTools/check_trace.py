@@ -15,7 +15,7 @@ import taskset
 
 Event = namedtuple("Event", "time kind task job")
 
-COLUMNS = "time,event,task,job,core"
+COLUMNS = "time,event,task,job"
 
 
 @dataclass
@@ -54,7 +54,7 @@ def read_trace(path):
                 policy = line.split()[2]
             elif not line.startswith("#") and line.strip() != COLUMNS:
                 try:
-                    time, kind, task, job, _ = line.split(",")
+                    time, kind, task, job = line.split(",")
                     events.append(Event(int(time), kind, int(task), int(job)))
                 except ValueError:
                     raise ValueError(f"{path}:{number}: not a trace line: {line.strip()}") from None
