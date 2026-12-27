@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Trace checker (B6): is a trace of the simulator correct?
+"""Is a trace of the simulator correct?
 
     python3 check_trace.py example.taskset example_rms.trace
 
-It works out the correct schedule itself, from the rules in SPEC.md, and compares. It
-shares no code with the simulator or the scheduler, so a mistake there shows up here.
+It works out the correct schedule itself, from the rules in SPEC.md, and compares the two. It
+shares no code with the simulator or the algorithms, so a mistake there shows up here.
 """
 import sys
 from collections import namedtuple
@@ -106,15 +106,15 @@ def correct_schedule(ts, policy):
         now = min(times)
 
 
-def check(ts, policy, events):
-    """Return a list with the first difference, or an empty list if the trace is correct."""
+def first_difference(ts, policy, events):
+    """Describe the first event that is wrong. None if the trace is correct."""
     correct = correct_schedule(ts, policy)
     for i in range(max(len(correct), len(events))):
         expected = correct[i] if i < len(correct) else "nothing"
         found = events[i] if i < len(events) else "nothing"
         if found != expected:
-            return [f"event {i + 1}: expected {expected}, found {found}"]
-    return []
+            return f"event {i + 1}: expected {expected}, found {found}"
+    return None
 
 
 def main():
@@ -122,11 +122,11 @@ def main():
         sys.exit("usage: check_trace.py FILE.taskset FILE.trace")
     try:
         policy, events = read_trace(sys.argv[2])
-        errors = check(read_taskset(sys.argv[1]), policy, events)
+        difference = first_difference(read_taskset(sys.argv[1]), policy, events)
     except (OSError, ValueError) as e:
         sys.exit(f"error: {e}")
-    if errors:
-        sys.exit("WRONG: " + errors[0])
+    if difference:
+        sys.exit(f"WRONG: {difference}")
     count = [e.kind for e in events].count
     print(f"OK: {policy}, {count('miss')} misses, {count('preempt')} preemptions")
 

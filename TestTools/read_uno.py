@@ -26,8 +26,10 @@ def main():
         data, end = b"", time.monotonic() + 15
         while b"# end" not in data and time.monotonic() < end:
             data += port.readline()
+    if b"# end" not in data:
+        sys.exit(f"error: the board did not finish, so {sys.argv[2]} was not changed")
     with open(sys.argv[2], "w") as f:
-        f.write(data.decode("ascii", "replace").replace("\r", ""))
+        f.write(data.decode("ascii", "ignore").replace("\r", ""))
 
 
 if __name__ == "__main__":

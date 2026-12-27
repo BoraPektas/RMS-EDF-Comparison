@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for the single-core simulator (A2). Run with "make test"."""
+"""Tests for the simulator. Run with "make test"."""
 import csv
 import io
 import os
@@ -35,7 +35,7 @@ class SimulatorTest(unittest.TestCase):
         ts = check_trace.read_taskset(path)
         traced_policy, events = check_trace.read_trace(self.trace)
         self.assertEqual(traced_policy, policy)
-        self.assertEqual(check_trace.check(ts, policy, events), [])
+        self.assertIsNone(check_trace.first_difference(ts, policy, events))
         self.compare(ts, events, summary)
         return summary
 
@@ -99,7 +99,9 @@ class RandomSets(SimulatorTest):
 class BadInput(SimulatorTest):
     def test_refused(self):
         for text in ("", "horizon 10", "task 1 2 5", "horizon 10\ntask 2 2 5",
-                     "horizon 10\ntask 1 2", "horizon 10\ntask 1 2 5\nfoo 1"):
+                     "horizon 10\ntask 1 2", "horizon 10\ntask 1 2 5\nfoo 1",
+                     "horizon 10\ntask 1 -2 5", "horizon 10\nonce 1 0 1 5\ntask 2 2 6",
+                     "horizon 10\ntask 1 2 5\noverrun 2 1 1"):
             with self.subTest(text):
                 with open(self.taskset, "w") as f:
                     f.write(text)

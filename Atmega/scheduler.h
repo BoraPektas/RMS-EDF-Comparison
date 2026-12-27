@@ -38,4 +38,7 @@ void sched_complete(sched_task_t *task);
 int8_t sched_pick_rms(const sched_task_t *tasks, uint8_t count, int8_t running);
 int8_t sched_pick_edf(const sched_task_t *tasks, uint8_t count, int8_t running);
 
+/* Either of the two functions above. */
+typedef int8_t (*sched_policy_t)(const sched_task_t *tasks, uint8_t count, int8_t running);
+
 #endif

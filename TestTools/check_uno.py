@@ -21,10 +21,10 @@ def main():
         sys.exit("usage: check_uno.py FILE")
     with open(sys.argv[1]) as f:
         text = f.read()
-    if "# end" not in text:
+    text = text[max(text.rfind("# policy RMS"), 0):]  # if it restarted, only the last run counts
+    parts = dict(re.findall(r"^# policy (RMS|EDF)$(.*?)(?=^#)", text, re.M | re.S))
+    if len(parts) != 2 or "# end" not in text:
         sys.exit("WRONG: the output is not complete")
-    text = text[text.rindex("# policy RMS"):]  # after a restart, only the last run counts
-    parts = dict(zip(("RMS", "EDF"), text.split("# policy ")[1:]))
     for policy, part in parts.items():
         found = sorted(line.strip() for line in re.findall(r"^\d+,.*", part, re.M))
         correct = sorted(f"{e.time},{e.kind},{e.task},{e.job}"

@@ -1,6 +1,7 @@
-# How the project works
+# Rules and formats
 
-Everything here follows the same rules, so that the results can be compared.
+The simulator, the Uno and the checker all follow these rules, so their results can be compared. Setup and
+commands are in [README.md](README.md), in Turkish.
 
 ## What is where
 
@@ -20,37 +21,6 @@ Everything here follows the same rules, so that the results can be compared.
 | `results/`, `uno.txt` | The numbers, verdicts and figures of the paper |
 
 Only `Atmega/Kernel/` may contain code for the AVR chip. The rest of `Atmega/` also runs on a PC.
-
-## Commands
-
-| Command | What it does | Time |
-| --- | --- | --- |
-| `make test` | Tests the programs themselves | seconds |
-| `make demo` | All simulator experiments, small: 20 task sets per point. Open `build/demo/report.html` | under a minute |
-| `make experiments` | The same with 1,000 task sets per point, saved in `results/` | about 10 minutes |
-| `make verdicts` | Verdicts and figures again, from the saved numbers | seconds |
-| `make uno PORT=/dev/ttyUSB0` | The Uno experiment, saved in `uno.txt`, checked, and drawn in `build/uno.png` | seconds |
-
-If uploading to the Uno fails, try `BAUD=57600`. One schedule can also be run by hand:
-
-    build/simulator RMS TestTools/example.taskset rms.trace
-
-## Setting up a computer
-
-**Linux:** install `gcc`, `make`, `avr-gcc`, `avr-libc`, `avrdude`, and the Python packages `numpy`,
-`matplotlib` and `pyserial`.
-
-**Windows:** install MSYS2 from msys2.org, open its **UCRT64** terminal, and run this once:
-
-    pacman -Syu
-    pacman -S git make mingw-w64-ucrt-x86_64-{gcc,avr-gcc,avr-libc,avrdude} \
-              mingw-w64-ucrt-x86_64-python{,-numpy,-matplotlib,-pyserial}
-
-If the terminal closes after the first line, open it again and run the second. All commands above then
-work in that terminal. The port is called `COM3` or similar; Device Manager shows the number. If no port
-appears, the board needs a driver for its USB chip (often CH340).
-
-`make simulated-uno` needs simavr and is for Linux only.
 
 ## Tasks
 
@@ -74,10 +44,10 @@ Within one tick, events happen in this order: `complete`, `miss`, `release`, the
 
 ## Two side checks
 
-- **Rounding (3.3):** the task sets of Buttazzo's setup again, with all times rounded to whole units.
+- **Rounding (claim 3.3):** the task sets of Buttazzo's setup again, with all times rounded to whole units.
   Rounding changes their load, so two more versions separate the two effects: whole units with the load
   kept, and fine times with the changed load.
-- **Ready tasks (3.4):** how many tasks have unfinished work each time a job is released or finished.
+- **Ready tasks (claim 3.4):** how many tasks have unfinished work each time a job is released or finished.
 
 ## Files
 
@@ -88,7 +58,9 @@ A `.taskset` file has one item per line, and `#` starts a comment:
 | `horizon <ticks>` | Length of the run |
 | `task <id> <C> <T>` | A periodic task. IDs are 1, 2, 3... in order |
 | `once <id> <release> <C> <D>` | A one-time job. IDs continue after the last `task` |
-| `overrun <task> <job> <extra>` | That job runs for `C + extra` ticks |
+| `overrun <task> <job> <extra>` | That job runs for `C + extra` ticks. Comes after the tasks |
+
+All numbers must be below 2^31.
 
 A `.trace` file is CSV with the columns `time,event,task,job`. The events are `release`, `run`,
 `preempt`, `complete` and `miss`.

@@ -1,11 +1,19 @@
 <!DOCTYPE html>
-<html lang="en"><meta charset="utf-8"><title>RMS and EDF: our results</title>
-<style>body { font: 17px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em;
-  color: #222; background: #fff } h2 { margin-top: 2em } img { max-width: 100% }
-p { margin: .5em 0; color: #666; font-size: 15px } .verdict { color: #222; font-size: 17px; padding-left: 9.5em; text-indent: -9.5em }
+<html lang="en"><meta charset="utf-8">
+<title>RMS and EDF: our results</title>
+<style>
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em;
+       color: #222; background: #fff }
+h2 { margin-top: 2em }
+img { max-width: 100% }
+p { margin: .5em 0; color: #666; font-size: 15px }
+.verdict { color: #222; font-size: 17px; padding-left: 9.5em; text-indent: -9.5em }
 b { display: inline-block; width: 8.6em; margin-right: .9em; text-indent: 0; text-align: center;
-  color: #fff; font-size: 14px; border-radius: 4px }
-.confirmed { background: #1a7f4b } .contradicted { background: #b3372f } .inconclusive { background: #6b6b66 }</style>
+    color: #fff; font-size: 14px; border-radius: 4px }
+.confirmed { background: #1a7f4b }
+.contradicted { background: #b3372f }
+.inconclusive { background: #6b6b66 }
+</style>
 <h1>RMS and EDF: our results</h1><p>1000 random task sets per point</p>
 <h2>On the Uno: the shared example</h2>
 <img src="schedule.png" alt="">
@@ -45,13 +53,13 @@ b { display: inline-block; width: 8.6em; margin-right: .9em; text-indent: 0; tex
 <p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF falls more sharply: from 12 to 20 tasks, EDF changes by +75% and RMS by +70%</p>
 <img src="preemptions_by_tasks.png" alt="">
 <h3>Can rounding explain Buttazzo&#x27;s falling curves? (his setup, EDF)</h3>
-<p>Also: Our main runs: 123.1 ± 2.8 at 0.85, 133.8 ± 3.1 at 0.95, where 0% of the sets are above 100% load</p>
-<p>Also: Rounded to whole units: 82.5 ± 1.7 at 0.85, 63.5 ± 2.1 at 0.95, where 36% of the sets are above 100% load</p>
-<p>Also: Rounded, but load kept: 67.3 ± 1.4 at 0.85, 76.9 ± 1.7 at 0.95, where 0% of the sets are above 100% load</p>
-<p>Also: Not rounded, but same load as rounded: 127.0 ± 3.0 at 0.85, 93.5 ± 3.1 at 0.95, where 36% of the sets are above 100% load</p>
+<p>Our main runs: 123.1 ± 2.8 at 0.85, 133.8 ± 3.1 at 0.95, where 0% of the sets are above 100% load</p>
+<p>Rounded to whole units: 82.5 ± 1.7 at 0.85, 63.5 ± 2.1 at 0.95, where 36% of the sets are above 100% load</p>
+<p>Rounded, but load kept: 67.3 ± 1.4 at 0.85, 76.9 ± 1.7 at 0.95, where 0% of the sets are above 100% load</p>
+<p>Not rounded, but same load as rounded: 127.0 ± 3.0 at 0.85, 93.5 ± 3.1 at 0.95, where 36% of the sets are above 100% load</p>
 <img src="rounding.png" alt="">
 <h2>3.4 Runtime overhead (Buttazzo, 2005)</h2>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF saves time overall: a preemption must cost 9544 cycles at load 0.8 and 5135 at 0.9 (limit 140)</p>
+<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF saves time overall: only if a preemption costs more than 9544 cycles at load 0.8 and 5135 at 0.9 (our limit: 140)</p>
 <p>Also: a preemption costs 9 cycles in our own kernel</p>
 <p>Also: with 2 ready tasks, an EDF decision takes 1 more cycles, so the break-even cost is 59 and 32</p>
 <p>Also: with 4 ready tasks, an EDF decision takes 33 more cycles, so the break-even cost is 1956 and 1052</p>
@@ -62,10 +70,10 @@ b { display: inline-block; width: 8.6em; margin-right: .9em; text-indent: 0; tex
 <p>Also: in the simulator, 2.46 tasks are ready on average at load 0.9, and all 10 in 2012 of 1012137 decisions</p>
 <h2>3.5 Overload behavior (Buttazzo, 2005 and 2011)</h2>
 <p class="verdict"><b class="confirmed">CONFIRMED</b>EDF slows every task in proportion: a job finishes every 10.00, 15.00, 25.00 units</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS blocks the lowest-priority task: task 3 finishes 0 jobs</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS: not the longest period misses: misses of tasks 1 to 4: [0, 1, 0, 0]</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF: domino effect: 0 of 4 jobs late before the fifth arrives, 4 of 4 after</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>An overrun spreads further under EDF: late jobs per overrun: EDF 0.08 ± 0.05, RMS 0.59 ± 0.08</p>
+<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS stops the lowest-priority task completely: task 3 finishes 0 jobs</p>
+<p class="verdict"><b class="confirmed">CONFIRMED</b>Under RMS, the late task need not have the longest period: misses of tasks 1 to 4: [0, 1, 0, 0]</p>
+<p class="verdict"><b class="confirmed">CONFIRMED</b>Under EDF, one new job can make all others late (domino effect): 0 of 4 jobs late before the fifth arrives, 4 of 4 after</p>
+<p class="verdict"><b class="contradicted">CONTRADICTED</b>An overrun makes more jobs late under EDF (our own addition): late jobs per overrun: EDF 0.08 ± 0.05, RMS 0.59 ± 0.08</p>
 <p>Also: under RMS, 0 of 1000 overruns made a task with a shorter period late (must be 0)</p>
 <p>Also: under EDF, 18 of 1000 overruns made a task with a shorter period late</p>
 </html>

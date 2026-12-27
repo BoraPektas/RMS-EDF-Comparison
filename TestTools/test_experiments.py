@@ -6,6 +6,7 @@ import unittest
 import check_trace
 import draw_schedule
 import experiments
+import generate
 import results
 from taskset import Task, TaskSet
 
@@ -39,7 +40,7 @@ class ExperimentTest(unittest.TestCase):
 
     def test_overrun_seeds_are_schedulable(self):
         for (seed,) in experiments.overruns(3):
-            ts = experiments.generate.generate(seed, 10, 0.90, experiments.UNIFORM, experiments.SHORT)
+            ts = generate.generate(seed, 10, 0.90, experiments.UNIFORM, experiments.SHORT)
             for policy in ("RMS", "EDF"):
                 self.assertEqual(experiments.simulate(policy, ts)["all"]["missed"], 0)
 
@@ -57,6 +58,11 @@ class ExperimentTest(unittest.TestCase):
             late = [p for p in draw_schedule.pieces(events) if p[3]]
             self.assertEqual(busy, {1: 14, 2: 20})  # 7 jobs of 2 ticks and 5 jobs of 4 ticks
             self.assertEqual(late, [(2, 7, 8, True)] if policy == "RMS" else [])
+
+    def test_drawing_shows_a_job_that_is_still_running(self):
+        events = [(0, "release", 1, 1), (0, "run", 1, 1), (5, "miss", 1, 1), (5, "release", 1, 2),
+                  (9, "release", 2, 1)]
+        self.assertEqual(draw_schedule.pieces(events), [(1, 0, 5, False), (1, 5, 9, True)])
 
 
 if __name__ == "__main__":

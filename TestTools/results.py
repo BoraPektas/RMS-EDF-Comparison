@@ -22,18 +22,27 @@ import matplotlib.ticker
 
 import draw_schedule
 
-RMS_COLOR, EDF_COLOR, GRAY = "#2a78d6", "#d95926", "#6b6b66"
-SETUPS = {("uniform", 1000): "Buttazzo's setup", ("uniform", 510510): "Buttazzo's periods, long run",
-          ("primes", 1000): "Brun's periods, short run", ("primes", 510510): "Brun's setup"}
+RMS_COLOR, EDF_COLOR = "#2a78d6", "#d95926"
+SETUPS = {("uniform", 1000): "Buttazzo's setup",
+          ("uniform", 510510): "Buttazzo's periods, long run",
+          ("primes", 1000): "Brun's periods, short run",
+          ("primes", 510510): "Brun's setup"}
 LIMITS = {10: 0.814, 100: 0.889, 1000: 0.923}  # Lehoczky et al. (1989)
 BREAK_EVEN_LIMIT = 140  # cycles, agreed before the first calculation
 
-STYLE = """body { font: 17px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em;
-  color: #222; background: #fff } h2 { margin-top: 2em } img { max-width: 100% }
-p { margin: .5em 0; color: #666; font-size: 15px } .verdict { color: #222; font-size: 17px; padding-left: 9.5em; text-indent: -9.5em }
+STYLE = """
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em;
+       color: #222; background: #fff }
+h2 { margin-top: 2em }
+img { max-width: 100% }
+p { margin: .5em 0; color: #666; font-size: 15px }
+.verdict { color: #222; font-size: 17px; padding-left: 9.5em; text-indent: -9.5em }
 b { display: inline-block; width: 8.6em; margin-right: .9em; text-indent: 0; text-align: center;
-  color: #fff; font-size: 14px; border-radius: 4px }
-.confirmed { background: #1a7f4b } .contradicted { background: #b3372f } .inconclusive { background: #6b6b66 }"""
+    color: #fff; font-size: 14px; border-radius: 4px }
+.confirmed { background: #1a7f4b }
+.contradicted { background: #b3372f }
+.inconclusive { background: #6b6b66 }
+"""
 
 lines, page = [], []  # what goes in verdicts.txt and report.html
 
@@ -65,8 +74,11 @@ def positive(values):
 
 
 def all_of(answers):
+    """False if any answer is False, otherwise None if any is None, otherwise True."""
     answers = list(answers)
-    return False if False in answers else None if None in answers else True
+    if False in answers:
+        return False
+    return None if None in answers else True
 
 
 def read(directory, name):
@@ -169,14 +181,16 @@ def preemptions(directory):
         gaps = [[a - b for a, b in zip(by_load[setup, "rms", x], by_load[setup, "edf", x])]
                 for x in high]
         verdict("  EDF preempts less than RMS", all_of(positive(g) for g in gaps),
-                f"from load 0.80 up, {min(map(mean, gaps)):.1f} to {max(map(mean, gaps)):.1f} fewer")
+                f"from load 0.80 up, {min(map(mean, gaps)):.1f} to "
+                f"{max(map(mean, gaps)):.1f} fewer")
         for policy, claim, sign in (("edf", "EDF count falls at high load", -1),
                                     ("rms", "RMS count keeps rising", 1)):
-            m, half = interval(change(by_load, (setup, policy), 0.85, 0.95))
-            verdict("  " + claim, positive([sign * d for d in
-                                            change(by_load, (setup, policy), 0.85, 0.95)]),
+            changes = change(by_load, (setup, policy), 0.85, 0.95)
+            m, half = interval(changes)
+            verdict("  " + claim, positive([sign * d for d in changes]),
                     f"{mean(by_load[setup, policy, 0.85]):.1f} at 0.85, "
-                    f"{mean(by_load[setup, policy, 0.95]):.1f} at 0.95 (change {m:+.1f} +- {half:.1f})")
+                    f"{mean(by_load[setup, policy, 0.95]):.1f} at 0.95 "
+                    f"(change {m:+.1f} +- {half:.1f})")
         curve(ax, loads, [by_load[setup, "rms", x] for x in loads], RMS_COLOR, "RMS")
         curve(ax, loads, [by_load[setup, "edf", x] for x in loads], EDF_COLOR, "EDF", "s")
         ax.set_title(name, fontsize=10, loc="left")
@@ -222,7 +236,7 @@ def rounding(directory):
     for version, name in names.items():
         low, high = (interval(counts[version, 10, load]) for load in (0.85, 0.95))
         over = [x > 1 for x in real[version, 10, 0.95]] or [False]
-        say(f"  Also: {name}: {low[0]:.1f} +- {low[1]:.1f} at 0.85, {high[0]:.1f} +- {high[1]:.1f} at "
+        say(f"  {name}: {low[0]:.1f} +- {low[1]:.1f} at 0.85, {high[0]:.1f} +- {high[1]:.1f} at "
             f"0.95, where {mean(over):.0%} of the sets are above 100% load")
     figure, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
     styles = zip(names, (EDF_COLOR, "#4a3aa7", "#1baf7a", "#b58a00"), "sov^")
@@ -256,20 +270,21 @@ def overhead(directory, rows, uno_file):
 
     values = [break_even(10, load) for load in (0.8, 0.9)]
     verdict("EDF saves time overall", all(v < BREAK_EVEN_LIMIT for v in values),
-            f"a preemption must cost {values[0]:.0f} cycles at load 0.8 and {values[1]:.0f} at 0.9 "
-            f"(limit {BREAK_EVEN_LIMIT})")
+            f"only if a preemption costs more than {values[0]:.0f} cycles at load 0.8 and "
+            f"{values[1]:.0f} at 0.9 (our limit: {BREAK_EVEN_LIMIT})")
     say(f"  Also: a preemption costs {own} cycles in our own kernel")
     for ready in sorted(costs):
         say(f"  Also: with {ready} ready tasks, an EDF decision takes {costs[ready]} more cycles, "
-            f"so the break-even cost is {break_even(ready, 0.8):.0f} and {break_even(ready, 0.9):.0f}")
+            f"so the break-even cost is {break_even(ready, 0.8):.0f} and "
+            f"{break_even(ready, 0.9):.0f}")
 
     decisions = read(directory, "ready.csv")
     for load in ("0.8", "0.9"):
         chosen = [r for r in decisions if r["load"] == load]
         total, tasks, ten = (sum(int(r[c]) for r in chosen)
                              for c in ("decisions", "ready_total", "ten_ready"))
-        say(f"  Also: in the simulator, {tasks / total:.2f} tasks are ready on average at load {load}, "
-            f"and all 10 in {ten} of {total} decisions")
+        say(f"  Also: in the simulator, {tasks / total:.2f} tasks are ready on average at load "
+            f"{load}, and all 10 in {ten} of {total} decisions")
 
 
 def board(directory, uno_file):
@@ -297,24 +312,29 @@ def overload(directory):
             all(abs(g / expected - 1) <= 0.05 for g, expected in zip(gaps, (10, 15, 25))),
             "a job finishes every " + ", ".join(f"{g:.2f}" for g in gaps) + " units")
     done = number("permanent", "RMS", 3, "completed")
-    verdict("RMS blocks the lowest-priority task", done == 0, f"task 3 finishes {done} jobs")
+    verdict("RMS stops the lowest-priority task completely", done == 0,
+            f"task 3 finishes {done} jobs")
     late = [number("temporary", "RMS", i, "missed") for i in (1, 2, 3, 4)]
-    verdict("RMS: not the longest period misses", late[1] > 0 and late[3] == 0,
+    verdict("Under RMS, the late task need not have the longest period",
+            late[1] > 0 and late[3] == 0,
             f"misses of tasks 1 to 4: {late}")
     before = [number("domino, 4 jobs", "EDF", i, "missed") for i in (1, 2, 3, 4)]
     after = [number("domino, 5 jobs", "EDF", i, "missed") for i in (1, 2, 3, 4)]
-    verdict("EDF: domino effect", not any(before) and all(after),
+    verdict("Under EDF, one new job can make all others late (domino effect)",
+            not any(before) and all(after),
             f"{sum(before)} of 4 jobs late before the fifth arrives, {sum(after)} of 4 after")
 
     runs = read(directory, "overruns.csv")
     rms, edf = ([int(r[column]) for r in runs] for column in ("rms_late", "edf_late"))
     (m1, h1), (m2, h2) = interval(rms), interval(edf)
-    verdict("An overrun spreads further under EDF", positive([b - a for a, b in zip(rms, edf)]),
+    verdict("An overrun makes more jobs late under EDF (our own addition)",
+            positive([b - a for a, b in zip(rms, edf)]),
             f"late jobs per overrun: EDF {m2:.2f} +- {h2:.2f}, RMS {m1:.2f} +- {h1:.2f}")
     for policy in ("rms", "edf"):
         shorter = [int(r[policy + "_late_shorter"]) for r in runs]
-        say(f"  Also: under {policy.upper()}, {sum(x > 0 for x in shorter)} of {len(runs)} overruns "
-            f"made a task with a shorter period late" + (" (must be 0)" if policy == "rms" else ""))
+        say(f"  Also: under {policy.upper()}, {sum(x > 0 for x in shorter)} of {len(runs)} "
+            "overruns made a task with a shorter period late"
+            + (" (must be 0)" if policy == "rms" else ""))
 
 
 def main():
@@ -334,8 +354,9 @@ def main():
         f.write("\n".join(lines).strip() + "\n")
     report = os.path.join(directory, "report.html")
     with open(report, "w", encoding="utf-8") as f:
-        f.write('<!DOCTYPE html>\n<html lang="en"><meta charset="utf-8"><title>RMS and EDF: our results'
-                f"</title>\n<style>{STYLE}</style>\n" + "\n".join(page) + "\n</html>\n")
+        f.write('<!DOCTYPE html>\n<html lang="en"><meta charset="utf-8">\n'
+                f"<title>RMS and EDF: our results</title>\n<style>{STYLE}</style>\n"
+                + "\n".join(page) + "\n</html>\n")
     print(f"\nOpen {report} in a browser to show the results.")
 
 

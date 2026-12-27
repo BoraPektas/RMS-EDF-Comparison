@@ -30,28 +30,35 @@ def load(tasks):
     return sum(Fraction(t.C, t.T) for t in tasks)
 
 
+def read_line(ts, key, values):
+    """Add one line of the file to ts. Raises ValueError if the line is not valid."""
+    if key == "horizon":
+        ts.horizon, = values
+    elif key == "overrun":
+        task, job, extra = values
+        ts.overruns[task, job] = extra
+    elif key == "task" and not ts.once:  # one-time jobs come after all tasks
+        number, C, T = values
+        ts.tasks.append(Task(C, T))
+    elif key == "once":
+        number, release, C, D = values
+        ts.once.append(OneTimeJob(release, C, D))
+    else:
+        raise ValueError
+    if key in ("task", "once") and number != len(ts.tasks) + len(ts.once):
+        raise ValueError
+
+
 def read(path):
     ts = TaskSet([], 0)
     with open(path) as f:
         for line in f:
             words = line.split("#")[0].split()
-            if not words:
-                continue
-            try:
-                key, values = words[0], [int(w) for w in words[1:]]
-                if key == "horizon":
-                    ts.horizon, = values
-                elif key == "overrun":
-                    task, job, extra = values
-                    ts.overruns[task, job] = extra
-                else:
-                    number, *rest = values
-                    if number != len(ts.tasks) + len(ts.once) + 1:
-                        raise ValueError("IDs must be 1, 2, 3... in order")
-                    {"task": ts.tasks, "once": ts.once}[key].append(
-                        Task(*rest) if key == "task" else OneTimeJob(*rest))
-            except (KeyError, TypeError, ValueError):
-                raise ValueError(f"{path}: not valid: {line.strip()}") from None
+            if words:
+                try:
+                    read_line(ts, words[0], [int(word) for word in words[1:]])
+                except ValueError:
+                    raise ValueError(f"{path}: not valid: {line.strip()}") from None
     return ts
 
 

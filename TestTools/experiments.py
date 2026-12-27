@@ -7,6 +7,9 @@
 SETS is the number of random task sets per point: 1000 for the paper, 20 for a quick demo.
 RMS and EDF always run on the same task sets. Every row has the seed that made its task set,
 so the same command gives the same task sets again. results.py turns the files into verdicts.
+
+The numbers 3.1 to 3.5 are the claims in the experiment register. Each has two functions: one
+lists the cases, such as bounds(), and one runs a single case, such as bound_run().
 """
 import csv
 import io
@@ -43,8 +46,10 @@ def simulate(policy, ts, events=None):
         path, trace = os.path.join(directory, "x.taskset"), os.path.join(directory, "x.trace")
         with open(path, "w") as f:
             taskset.write(ts, f)
-        done = subprocess.run([SIMULATOR, policy, path] + ([trace] if events is not None else []),
-                              stdout=subprocess.PIPE, check=True, universal_newlines=True)
+        command = [SIMULATOR, policy, path]
+        if events is not None:
+            command.append(trace)
+        done = subprocess.run(command, stdout=subprocess.PIPE, check=True, universal_newlines=True)
         if events is not None:
             events += check_trace.read_trace(trace)[1]
     return {row["task"]: {k: int(row[k]) for k in ("released", "completed", "missed", "preempted")}
@@ -134,13 +139,13 @@ def rounding_run(version, n, load, seed):
         while abs(taskset.load(whole.tasks) - load) > 0.005:
             seed += 1000000  # try another task set
             whole = rounded(generate.generate(seed, n, load, UNIFORM, SHORT))
-    ts_load, whole_load = float(taskset.load(ts.tasks)), float(taskset.load(whole.tasks))
+    fine_load, whole_load = float(taskset.load(ts.tasks)), float(taskset.load(whole.tasks))
     if version == "fine, load of rounded":
-        ts.tasks = [Task(int(t.C * whole_load / ts_load), t.T) for t in ts.tasks]
+        ts.tasks = [Task(int(t.C * whole_load / fine_load), t.T) for t in ts.tasks]
     else:
         ts = whole
-    return (version, n, load, seed, round(whole_load, 6), simulate("RMS", ts)["all"]["preempted"],
-            simulate("EDF", ts)["all"]["preempted"])
+    rms, edf = simulate("RMS", ts)["all"], simulate("EDF", ts)["all"]
+    return version, n, load, seed, round(whole_load, 6), rms["preempted"], edf["preempted"]
 
 
 def roundings(sets):
@@ -239,7 +244,8 @@ def main():
          breakdowns(sets))
     save(directory, "examples.csv", "example policy task horizon released completed missed",
          example_run, examples())
-    save(directory, "overruns.csv", "seed task job rms_late edf_late rms_late_shorter edf_late_shorter",
+    save(directory, "overruns.csv",
+         "seed task job rms_late edf_late rms_late_shorter edf_late_shorter",
          overrun_run, overruns(sets))
     save(directory, "preemptions.csv",
          "periods horizon tasks load seed jobs rms_preempted edf_preempted",

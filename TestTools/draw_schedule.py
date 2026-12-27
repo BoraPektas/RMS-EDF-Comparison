@@ -31,17 +31,26 @@ def read(paths):
 
 def pieces(events):
     """Return [(task, start, end, late)], split where a job becomes late."""
-    result, running, missed = [], None, {(i, j): t for t, kind, i, j in events if kind == "miss"}
     # On the Uno a job can finish just before a tick, so sort the events of one tick.
     order = ("complete", "miss", "release", "preempt", "run")
-    for time, kind, task, job in sorted(events, key=lambda e: (e[0], order.index(e[1]))):
+    events = sorted(events, key=lambda e: (e[0], order.index(e[1])))
+    missed = {(task, job): time for time, kind, task, job in events if kind == "miss"}
+    result = []
+
+    def add(job, start, end):
+        late_from = min(max(missed.get(job, end), start), end)
+        result.extend([(job[0], start, late_from, False), (job[0], late_from, end, True)])
+
+    running = start = None
+    for time, kind, task, job in events:
         if kind == "run":
-            running = task, job, time
-        elif kind in ("complete", "preempt") and running and running[:2] == (task, job):
-            due = min(max(missed.get((task, job), time), running[2]), time)
-            result += [(task, running[2], due, False), (task, due, time, True)]
+            running, start = (task, job), time
+        elif kind in ("complete", "preempt") and running == (task, job):
+            add(running, start, time)
             running = None
-    return [p for p in result if p[1] < p[2]]
+    if running:  # still running when the trace ends
+        add(running, start, events[-1][0])
+    return [piece for piece in result if piece[1] < piece[2]]
 
 
 def draw(schedules, path):
