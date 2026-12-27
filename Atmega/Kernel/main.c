@@ -96,6 +96,7 @@ int main(void)
 
     print_trace("RMS", sched_pick_rms);
     print_trace("EDF", sched_pick_edf);
+    printf_P(PSTR("# compiler: avr-gcc " __VERSION__ "\n")); /* it changes the cycle counts */
     for (uint8_t n = 2; n <= 10; n += 2)
         printf_P(PSTR("# decision between %u tasks: RMS %u cycles, EDF %u cycles\n"), n,
                  decision_cost(sched_pick_rms, n), decision_cost(sched_pick_edf, n));

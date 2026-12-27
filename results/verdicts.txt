@@ -1,0 +1,67 @@
+On the Uno: the shared example
+  CONFIRMED    RMS on the board matches Buttazzo's Figure 1: missed 1, preemptions 5
+  CONFIRMED    EDF on the board matches Buttazzo's Figure 1: missed 0, preemptions 1
+
+3.1 Utilization bounds (Liu & Layland, 1973)
+  CONFIRMED    RMS at its bound never misses: 0 of 5000 task sets missed a deadline
+  CONFIRMED    RMS bound is tight: 0 of 5 task sets missed a deadline, and with 1% more work 5 of 5
+  CONFIRMED    EDF up to 100% load never misses: 0 of 3000 task sets missed a deadline
+  CONFIRMED    EDF at 101% load always misses: 1000 of 1000 task sets missed a deadline
+
+3.2 Average-case RMS schedulability (Lehoczky et al., 1989)
+  Also: periods 1 to 10: 82.9% at 128 tasks, 84.6% at 32, limit 81.4%
+  CONFIRMED    RMS reaches about 88% on average: 89.7% at 128 tasks, 90.2% at 32, limit 88.9%
+  Also: periods 1 to 1000: 92.1% at 128 tasks, 91.6% at 32, limit 92.3%
+
+3.3 Preemptions per 1,000 time units (Buttazzo, 2005; Brun et al., 2015)
+
+  Buttazzo's setup:
+  CONFIRMED      EDF preempts less than RMS: from load 0.80 up, 8.7 to 24.7 fewer
+  CONTRADICTED   EDF count falls at high load: 123.1 at 0.85, 133.8 at 0.95 (change +10.7 +- 0.6)
+  CONFIRMED      RMS count keeps rising: 134.8 at 0.85, 158.5 at 0.95 (change +23.7 +- 0.5)
+
+  Buttazzo's periods, long run:
+  CONFIRMED      EDF preempts less than RMS: from load 0.80 up, 11.4 to 23.5 fewer
+  CONTRADICTED   EDF count falls at high load: 125.1 at 0.85, 138.2 at 0.95 (change +13.1 +- 0.5)
+  CONFIRMED      RMS count keeps rising: 139.0 at 0.85, 161.7 at 0.95 (change +22.7 +- 0.4)
+
+  Brun's periods, short run:
+  CONFIRMED      EDF preempts less than RMS: from load 0.80 up, 4.8 to 12.4 fewer
+  CONTRADICTED   EDF count falls at high load: 112.3 at 0.85, 130.0 at 0.95 (change +17.7 +- 0.5)
+  CONFIRMED      RMS count keeps rising: 118.7 at 0.85, 142.4 at 0.95 (change +23.6 +- 0.5)
+
+  Brun's setup:
+  CONFIRMED      EDF preempts less than RMS: from load 0.80 up, 5.7 to 12.2 fewer
+  CONTRADICTED   EDF count falls at high load: 108.1 at 0.85, 126.5 at 0.95 (change +18.4 +- 0.5)
+  CONFIRMED      RMS count keeps rising: 115.2 at 0.85, 138.7 at 0.95 (change +23.5 +- 0.5)
+
+  Number of tasks, at load 0.90 with Buttazzo's setup:
+  CONTRADICTED   RMS count rises, then falls: 54.6 at 4, 114.9 at 8, 174.3 at 12, 295.6 at 20
+  CONTRADICTED   EDF count rises, then falls: 44.0 at 4, 99.9 at 8, 156.9 at 12, 275.1 at 20
+  CONTRADICTED   EDF falls more sharply: from 12 to 20 tasks, EDF changes by +75% and RMS by +70%
+
+  Can rounding explain Buttazzo's falling curves? (his setup, EDF)
+  Also: Our main runs: 123.1 +- 2.8 at 0.85, 133.8 +- 3.1 at 0.95, where 0% of the sets are above 100% load
+  Also: Rounded to whole units: 82.5 +- 1.7 at 0.85, 63.5 +- 2.1 at 0.95, where 36% of the sets are above 100% load
+  Also: Rounded, but load kept: 67.3 +- 1.4 at 0.85, 76.9 +- 1.7 at 0.95, where 0% of the sets are above 100% load
+  Also: Not rounded, but same load as rounded: 127.0 +- 3.0 at 0.85, 93.5 +- 3.1 at 0.95, where 36% of the sets are above 100% load
+
+3.4 Runtime overhead (Buttazzo, 2005)
+  CONTRADICTED EDF saves time overall: a preemption must cost 9544 cycles at load 0.8 and 5135 at 0.9 (limit 140)
+  Also: a preemption costs 9 cycles in our own kernel
+  Also: with 2 ready tasks, an EDF decision takes 1 more cycles, so the break-even cost is 59 and 32
+  Also: with 4 ready tasks, an EDF decision takes 33 more cycles, so the break-even cost is 1956 and 1052
+  Also: with 6 ready tasks, an EDF decision takes 75 more cycles, so the break-even cost is 4446 and 2392
+  Also: with 8 ready tasks, an EDF decision takes 116 more cycles, so the break-even cost is 6877 and 3699
+  Also: with 10 ready tasks, an EDF decision takes 161 more cycles, so the break-even cost is 9544 and 5135
+  Also: in the simulator, 1.99 tasks are ready on average at load 0.8, and all 10 in 2010 of 1013058 decisions
+  Also: in the simulator, 2.46 tasks are ready on average at load 0.9, and all 10 in 2012 of 1012137 decisions
+
+3.5 Overload behavior (Buttazzo, 2005 and 2011)
+  CONFIRMED    EDF slows every task in proportion: a job finishes every 10.00, 15.00, 25.00 units
+  CONFIRMED    RMS blocks the lowest-priority task: task 3 finishes 0 jobs
+  CONFIRMED    RMS: not the longest period misses: misses of tasks 1 to 4: [0, 1, 0, 0]
+  CONFIRMED    EDF: domino effect: 0 of 4 jobs late before the fifth arrives, 4 of 4 after
+  CONTRADICTED An overrun spreads further under EDF: late jobs per overrun: EDF 0.08 +- 0.05, RMS 0.59 +- 0.08
+  Also: under RMS, 0 of 1000 overruns made a task with a shorter period late (must be 0)
+  Also: under EDF, 18 of 1000 overruns made a task with a shorter period late

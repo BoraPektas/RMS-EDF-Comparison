@@ -4,6 +4,7 @@ import csv
 import io
 import os
 import random
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -15,7 +16,7 @@ import taskset
 from taskset import OneTimeJob, Task, TaskSet
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SIMULATOR = os.path.join(HERE, "..", "build", "simulator")
+SIMULATOR = shutil.which("simulator", path=os.path.join(HERE, "..", "build"))
 
 
 class SimulatorTest(unittest.TestCase):

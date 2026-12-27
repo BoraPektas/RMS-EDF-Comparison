@@ -1,0 +1,33 @@
+example,policy,task,horizon,released,completed,missed
+permanent,RMS,1,12000,1500,1500,0
+permanent,RMS,2,12000,1000,1000,500
+permanent,RMS,3,12000,600,0,600
+permanent,EDF,1,12000,1500,1200,1497
+permanent,EDF,2,12000,1000,800,999
+permanent,EDF,3,12000,600,480,599
+temporary,RMS,1,180,36,36,0
+temporary,RMS,2,180,20,20,1
+temporary,RMS,3,180,9,9,0
+temporary,RMS,4,180,6,6,0
+temporary,EDF,1,180,36,36,0
+temporary,EDF,2,180,20,20,0
+temporary,EDF,3,180,9,9,0
+temporary,EDF,4,180,6,6,0
+"domino, 4 jobs",RMS,1,12,1,1,0
+"domino, 4 jobs",RMS,2,12,1,1,0
+"domino, 4 jobs",RMS,3,12,1,1,0
+"domino, 4 jobs",RMS,4,12,1,1,0
+"domino, 4 jobs",EDF,1,12,1,1,0
+"domino, 4 jobs",EDF,2,12,1,1,0
+"domino, 4 jobs",EDF,3,12,1,1,0
+"domino, 4 jobs",EDF,4,12,1,1,0
+"domino, 5 jobs",RMS,1,12,1,1,1
+"domino, 5 jobs",RMS,2,12,1,1,1
+"domino, 5 jobs",RMS,3,12,1,1,1
+"domino, 5 jobs",RMS,4,12,1,1,1
+"domino, 5 jobs",RMS,5,12,1,1,0
+"domino, 5 jobs",EDF,1,12,1,1,1
+"domino, 5 jobs",EDF,2,12,1,1,1
+"domino, 5 jobs",EDF,3,12,1,1,1
+"domino, 5 jobs",EDF,4,12,1,1,1
+"domino, 5 jobs",EDF,5,12,1,1,0

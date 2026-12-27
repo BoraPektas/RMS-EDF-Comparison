@@ -87,6 +87,7 @@ time,event,task,job,core
 32,complete,2,5,0
 32,run,1,7,0
 34,complete,1,7,0
+# compiler: avr-gcc 16.2.0
 # decision between 2 tasks: RMS 127 cycles, EDF 128 cycles
 # decision between 4 tasks: RMS 217 cycles, EDF 250 cycles
 # decision between 6 tasks: RMS 298 cycles, EDF 373 cycles

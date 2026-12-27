@@ -34,7 +34,7 @@ def main():
         if found != correct:
             sys.exit(f"WRONG: {policy} does not follow the correct schedule")
         print(f"OK: {policy} follows the correct schedule, all {len(found)} events")
-    print("\n".join(re.findall(r"^# (decision .*|preemption: .*)", text, re.M)))
+    print("\n".join(re.findall(r"^# (compiler: .*|decision .*|preemption: .*)", text, re.M)))
 
 
 if __name__ == "__main__":
