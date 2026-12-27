@@ -13,15 +13,44 @@ Everything here follows the same rules, so that the results can be compared.
 | `TestTools/taskset.py`, `generate.py` | Read, write and generate task sets |
 | `TestTools/schedulability.py` | Predicts deadline misses with formulas |
 | `TestTools/check_trace.py`, `check_uno.py` | Check traces of the simulator and of the Uno |
+| `TestTools/read_uno.py` | Restarts the Uno and saves what it prints |
+| `TestTools/experiments.py` | Runs all simulator experiments and saves the raw numbers |
+| `TestTools/results.py` | Turns the raw numbers into verdicts, figures and a web page, `report.html` |
+| `TestTools/draw_schedule.py` | Draws the schedules of the Uno or the simulator |
+| `results/`, `uno.txt` | The numbers, verdicts and figures of the paper |
 
 Only `Atmega/Kernel/` may contain code for the AVR chip. The rest of `Atmega/` also runs on a PC.
 
-    make test
-    build/simulator RMS TestTools/example.taskset rms.trace
-    make uno PORT=/dev/ttyUSB0
+## Commands
 
-`make uno` puts the experiment on the board, saves its output in `uno.txt` and checks it. If uploading
-fails, try `BAUD=57600`.
+| Command | What it does | Time |
+| --- | --- | --- |
+| `make test` | Tests the programs themselves | seconds |
+| `make demo` | All simulator experiments, small: 20 task sets per point. Open `build/demo/report.html` | under a minute |
+| `make experiments` | The same with 1,000 task sets per point, saved in `results/` | about 10 minutes |
+| `make verdicts` | Verdicts and figures again, from the saved numbers | seconds |
+| `make uno PORT=/dev/ttyUSB0` | The Uno experiment, saved in `uno.txt`, checked, and drawn in `build/uno.png` | seconds |
+
+If uploading to the Uno fails, try `BAUD=57600`. One schedule can also be run by hand:
+
+    build/simulator RMS TestTools/example.taskset rms.trace
+
+## Setting up a computer
+
+**Linux:** install `gcc`, `make`, `avr-gcc`, `avr-libc`, `avrdude`, and the Python packages `numpy`,
+`matplotlib` and `pyserial`.
+
+**Windows:** install MSYS2 from msys2.org, open its **UCRT64** terminal, and run this once:
+
+    pacman -Syu
+    pacman -S git make mingw-w64-ucrt-x86_64-{gcc,avr-gcc,avr-libc,avrdude} \
+              mingw-w64-ucrt-x86_64-python{,-numpy,-matplotlib,-pyserial}
+
+If the terminal closes after the first line, open it again and run the second. All commands above then
+work in that terminal. The port is called `COM3` or similar; Device Manager shows the number. If no port
+appears, the board needs a driver for its USB chip (often CH340).
+
+`make simulated-uno` needs simavr and is for Linux only.
 
 ## Tasks
 
@@ -42,6 +71,13 @@ fails, try `BAUD=57600`.
 5. **A preemption** is a started, unfinished job losing the processor to another job.
 
 Within one tick, events happen in this order: `complete`, `miss`, `release`, then `preempt` and `run`.
+
+## Two side checks
+
+- **Rounding (3.3):** the task sets of Buttazzo's setup again, with all times rounded to whole units.
+  Rounding changes their load, so two more versions separate the two effects: whole units with the load
+  kept, and fine times with the changed load.
+- **Ready tasks (3.4):** how many tasks have unfinished work each time a job is released or finished.
 
 ## Files
 
@@ -68,6 +104,9 @@ that preempted it has finished.
 
 **`C` includes the kernel's own work,** as in Liu & Layland (1973). A tick is 4 ms, and a job is busy for
 3,000 cycles (0.19 ms) less than `C` ticks to leave room for it.
+
+**Compilers.** The cycle counts depend on the version of avr-gcc, so the Uno prints it. Compare or quote
+only numbers from the same version. The schedules do not depend on it.
 
 **Costs.** `main.c` measures the average cost of one decision with 2 to 10 ready tasks, and the
 extra time that a preemption takes. A job needs about two decisions, at its release and its completion.
