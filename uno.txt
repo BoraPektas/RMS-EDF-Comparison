@@ -1,0 +1,96 @@
+# policy RMS
+time,event,task,job,core
+0,release,1,1,0
+0,release,2,1,0
+0,run,1,1,0
+2,complete,1,1,0
+2,run,2,1,0
+5,release,1,2,0
+5,preempt,2,1,0
+5,run,1,2,0
+7,complete,1,2,0
+7,run,2,1,0
+7,miss,2,1,0
+7,release,2,2,0
+8,complete,2,1,0
+8,run,2,2,0
+10,release,1,3,0
+10,preempt,2,2,0
+10,run,1,3,0
+12,complete,1,3,0
+12,run,2,2,0
+14,complete,2,2,0
+14,release,2,3,0
+14,run,2,3,0
+15,release,1,4,0
+15,preempt,2,3,0
+15,run,1,4,0
+17,complete,1,4,0
+17,run,2,3,0
+20,complete,2,3,0
+20,release,1,5,0
+20,run,1,5,0
+21,release,2,4,0
+22,complete,1,5,0
+22,run,2,4,0
+25,release,1,6,0
+25,preempt,2,4,0
+25,run,1,6,0
+27,complete,1,6,0
+27,run,2,4,0
+28,complete,2,4,0
+28,release,2,5,0
+28,run,2,5,0
+30,release,1,7,0
+30,preempt,2,5,0
+30,run,1,7,0
+32,complete,1,7,0
+32,run,2,5,0
+34,complete,2,5,0
+# policy EDF
+time,event,task,job,core
+0,release,1,1,0
+0,release,2,1,0
+0,run,1,1,0
+2,complete,1,1,0
+2,run,2,1,0
+5,release,1,2,0
+6,complete,2,1,0
+6,run,1,2,0
+7,release,2,2,0
+8,complete,1,2,0
+8,run,2,2,0
+10,release,1,3,0
+12,complete,2,2,0
+12,run,1,3,0
+14,complete,1,3,0
+14,release,2,3,0
+14,run,2,3,0
+15,release,1,4,0
+15,preempt,2,3,0
+15,run,1,4,0
+17,complete,1,4,0
+17,run,2,3,0
+20,complete,2,3,0
+20,release,1,5,0
+20,run,1,5,0
+21,release,2,4,0
+22,complete,1,5,0
+22,run,2,4,0
+25,release,1,6,0
+26,complete,2,4,0
+26,run,1,6,0
+28,complete,1,6,0
+28,release,2,5,0
+28,run,2,5,0
+30,release,1,7,0
+32,complete,2,5,0
+32,run,1,7,0
+34,complete,1,7,0
+# decision between 2 tasks: RMS 127 cycles, EDF 128 cycles
+# decision between 4 tasks: RMS 217 cycles, EDF 250 cycles
+# decision between 6 tasks: RMS 298 cycles, EDF 373 cycles
+# decision between 8 tasks: RMS 380 cycles, EDF 496 cycles
+# decision between 10 tasks: RMS 458 cycles, EDF 619 cycles
+# preemption: 9 cycles
+# end

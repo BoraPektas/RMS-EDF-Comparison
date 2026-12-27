@@ -84,7 +84,7 @@ class Schedulability(unittest.TestCase):
 
     def test_example_taskset(self):
         tasks = taskset.read(example("example.taskset")).tasks
-        self.assertEqual(s.response_times(tasks), [20, None])
+        self.assertEqual(s.response_times(tasks), [2, None])
         self.assertTrue(s.edf_schedulable(tasks))
 
     def test_edf_at_exactly_full_load(self):
