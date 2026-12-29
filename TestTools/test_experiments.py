@@ -8,23 +8,13 @@ import draw_schedule
 import experiments
 import generate
 import results
-from taskset import Task, TaskSet
+import show_schedule
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRACES = [os.path.join(HERE, name) for name in ("example_rms.trace", "example_edf.trace")]
 
 
 class ExperimentTest(unittest.TestCase):
-    def test_rounded(self):
-        ts = experiments.rounded(TaskSet([Task(2600, 10400), Task(300, 20600)], 1000000))
-        self.assertEqual(ts.tasks, [Task(3, 10), Task(1, 21)])
-        self.assertEqual(ts.horizon, 1000)
-
-    def test_rounding_versions(self):
-        for seed in range(1, 6):
-            row = experiments.rounding_run("rounded, load kept", 10, 0.9, seed)
-            self.assertLessEqual(abs(row[4] - 0.9), 0.005)
-
     def test_ready_counts(self):
         # Worked out by hand. At 5, task 1 has two unfinished jobs but counts as one ready task.
         E = check_trace.Event
@@ -63,6 +53,12 @@ class ExperimentTest(unittest.TestCase):
         events = [(0, "release", 1, 1), (0, "run", 1, 1), (5, "miss", 1, 1), (5, "release", 1, 2),
                   (9, "release", 2, 1)]
         self.assertEqual(draw_schedule.pieces(events), [(1, 0, 5, False), (1, 5, 9, True)])
+
+    def test_terminal_picture_shows_every_tick(self):
+        picture = show_schedule.picture(draw_schedule.read(TRACES))
+        colors = (show_schedule.BLUE, show_schedule.YELLOW, show_schedule.RED)
+        # 14 ticks of task 1 and 20 of task 2 under each policy. RMS runs one of them late.
+        self.assertEqual([picture.count(color) for color in colors], [28, 39, 1])
 
 
 if __name__ == "__main__":

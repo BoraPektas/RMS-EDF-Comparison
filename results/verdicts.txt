@@ -40,20 +40,14 @@ RMS'in ortalama durumu (Lehoczky vd., 1989)
   DOĞRULANMADI  7. EDF kesintileri görev sayısıyla önce artar, sonra azalır: 4 görevde 44,0; 8 görevde 99,9; 12 görevde 156,9; 20 görevde 275,1
   DOĞRULANMADI  7. Düşüş EDF'te daha keskindir: 12 görevden 20 göreve değişim: EDF %75, RMS %70
 
-  Buttazzo'nun düşen eğrilerini yuvarlama açıklayabilir mi? (onun düzeni, EDF)
-  Ana deneylerimiz: %85 yükte 123,1 ± 2,8, %95 yükte 133,8 ± 3,1 (%95 hedefinde yükü %100'ü aşan küme: %0)
-  Tam birime yuvarlanmış: %85 yükte 82,5 ± 1,7, %95 yükte 63,5 ± 2,1 (%95 hedefinde yükü %100'ü aşan küme: %36)
-  Yuvarlanmış, ama yük korunmuş: %85 yükte 67,3 ± 1,4, %95 yükte 76,9 ± 1,7 (%95 hedefinde yükü %100'ü aşan küme: %0)
-  Yuvarlanmamış, ama yuvarlanmışla aynı yükte: %85 yükte 127,0 ± 3,0, %95 yükte 93,5 ± 3,1 (%95 hedefinde yükü %100'ü aşan küme: %36)
-
 Çalışma zamanı maliyeti (Buttazzo, 2005)
-  DOĞRULANMADI  8. EDF toplamda zaman kazandırır: başabaş noktası %80 yükte 9544, %90 yükte 5135 döngü (sınır 140)
-  Ayrıca: kendi çekirdeğimizde bir kesinti 9 döngü sürüyor
-  Ayrıca: 2 hazır görevle EDF kararı 1 döngü daha uzun, başabaş noktası 59 ve 32 döngü
-  Ayrıca: 4 hazır görevle EDF kararı 33 döngü daha uzun, başabaş noktası 1956 ve 1052 döngü
-  Ayrıca: 6 hazır görevle EDF kararı 75 döngü daha uzun, başabaş noktası 4446 ve 2392 döngü
-  Ayrıca: 8 hazır görevle EDF kararı 116 döngü daha uzun, başabaş noktası 6877 ve 3699 döngü
-  Ayrıca: 10 hazır görevle EDF kararı 161 döngü daha uzun, başabaş noktası 9544 ve 5135 döngü
+  DOĞRULANMADI  8. EDF toplamda zaman kazandırır: başabaş noktası %80 yükte 9544, %90 yükte 5135 saat çevrimi (sınır 140)
+  Ayrıca: kendi çekirdeğimizde bir kesinti 9 saat çevrimi sürüyor
+  Ayrıca: 2 hazır görevle EDF kararı 1 saat çevrimi daha uzun, başabaş noktası 59 ve 32 saat çevrimi
+  Ayrıca: 4 hazır görevle EDF kararı 33 saat çevrimi daha uzun, başabaş noktası 1956 ve 1052 saat çevrimi
+  Ayrıca: 6 hazır görevle EDF kararı 75 saat çevrimi daha uzun, başabaş noktası 4446 ve 2392 saat çevrimi
+  Ayrıca: 8 hazır görevle EDF kararı 116 saat çevrimi daha uzun, başabaş noktası 6877 ve 3699 saat çevrimi
+  Ayrıca: 10 hazır görevle EDF kararı 161 saat çevrimi daha uzun, başabaş noktası 9544 ve 5135 saat çevrimi
   Ayrıca: simülatörde %80 yükte ortalama 1,99 görev hazır; 1013058 kararın 2010 tanesinde 10 görevin hepsi hazır
   Ayrıca: simülatörde %90 yükte ortalama 2,46 görev hazır; 1012137 kararın 2012 tanesinde 10 görevin hepsi hazır
 

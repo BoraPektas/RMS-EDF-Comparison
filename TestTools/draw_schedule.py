@@ -8,10 +8,6 @@
 import re
 import sys
 
-import matplotlib
-matplotlib.use("Agg")  # save files, open no windows
-import matplotlib.pyplot as plt
-
 COLORS = ("#2a78d6", "#d9a21b", "#1baf7a", "#4a3aa7")
 LATE = "#d03b3b"
 
@@ -54,6 +50,10 @@ def pieces(events):
 
 
 def draw(schedules, path):
+    import matplotlib  # here, because it loads slowly and show_schedule.py does not need it
+    matplotlib.use("Agg")  # save files, open no windows
+    import matplotlib.pyplot as plt
+
     figure, axes = plt.subplots(len(schedules), figsize=(9, 0.7 + 1.6 * len(schedules)),
                                 sharex=True, squeeze=False)
     for (policy, events), ax in zip(schedules, axes[:, 0]):

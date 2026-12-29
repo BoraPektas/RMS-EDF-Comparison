@@ -76,6 +76,8 @@ Terminali her açtığınızda önce `cd /c/RMS-EDF-Comparison-main` ile proje k
 | `make test` | Programlarımızın doğru çalıştığını sınar | Hayır |
 | `make demo` | Bütün simülatör deneylerini küçük boyutta yapar | Hayır |
 | `make uno PORT=COM3` | Arduino deneyini yapar ve sonucu kontrol eder | **Evet** |
+| `make show-uno PORT=COM3` | Örneği kartta çalıştırır, çizelgeyi terminalde gösterir | **Evet** |
+| `make show-sim` | Aynı örneği simülatörde çalıştırır ve aynı biçimde gösterir | Hayır |
 | `make experiments` | Deneyleri tam boyutta yapar. En az 10 dakika sürer | Hayır |
 | `make verdicts` | Kayıtlı sayılardan sonuç sayfasını yeniden üretir | Hayır |
 
@@ -97,23 +99,24 @@ make uno PORT=COM3
 RMS ve EDF için birer `OK` satırı görmelisiniz. Kartın çıktısı `uno.txt` dosyasına yazılır, çizelgesi
 `build\uno.png` dosyasında çizilir.
 
-Bu komut, kartta yüklü olan programın yerine bizimkini yükler. Ekranda görünen döngü sayıları `avr-gcc`
-sürümüne bağlıdır. Rapordakiler 16.2.0 sürümüyle ölçüldü. Çizelge ise sürüme göre değişmez.
+Bu komut, kartta yüklü olan programın yerine bizimkini yükler. Ekranda görünen saat çevrimi sayıları
+`avr-gcc` sürümüne bağlıdır. Rapordakiler 16.2.0 sürümüyle ölçüldü. Çizelge ise sürüme göre değişmez.
 
 ### Kart ile simülatörü karşılaştırma
 
-`make uno` bittikten sonra aynı örneği simülatörde çalıştırıp çizin:
+İki terminal açıp alt alta yerleştirin. Terminaller en az 80 karakter
+genişliğinde olmalı. Üsttekinde kartı, alttakinde simülatörü çalıştırın:
 
 ```
-make build/simulator
-build/simulator RMS TestTools/example.taskset build/rms.trace
-build/simulator EDF TestTools/example.taskset build/edf.trace
-python3 TestTools/draw_schedule.py build/simulator.png build/rms.trace build/edf.trace
-sha256sum build/uno.png build/simulator.png
+make show-uno PORT=COM3
 ```
 
-`build/uno.png` kartın, `build/simulator.png` simülatörün çizelgesidir. Son komutun yazdığı iki kod
-aynıysa iki resim de birebir aynıdır.
+```
+make show-sim
+```
+
+İkisi de aynı örneği çalıştırır ve çizelgeyi terminalde renkli olarak gösterir. İki resim aynı olmalıdır.
+Bu komutlar yalnızca gösterim içindir, sonucu denetlemez ve `uno.txt` dosyasını değiştirmez.
 
 ## Sorun çıkarsa
 

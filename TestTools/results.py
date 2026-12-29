@@ -115,9 +115,8 @@ def curve(ax, xs, groups, color, label, marker="o"):
                 marker=marker, markersize=4, linewidth=1.8, capsize=2)
 
 
-def save(figure, directory, name, top=1):
-    """top below 1 leaves room for a legend above the plots."""
-    figure.tight_layout(rect=(0, 0, 1, top))
+def save(figure, directory, name):
+    figure.tight_layout()
     figure.savefig(os.path.join(directory, name), dpi=200)
     plt.close(figure)
     page.append(f'<img src="{name}" alt="">')
@@ -238,43 +237,6 @@ def preemptions(directory):
     return rows
 
 
-def rounding(directory):
-    say("  Buttazzo'nun düşen eğrilerini yuvarlama açıklayabilir mi? (onun düzeni, EDF)", "h3")
-    counts, real = defaultdict(list), defaultdict(list)
-    for r in read(directory, "rounding.csv"):
-        key = r["version"], int(r["tasks"]), float(r["load"])
-        counts[key].append(int(r["edf_preempted"]))
-        real[key].append(float(r["real_load"]))
-    for r in read(directory, "preemptions.csv"):
-        if (r["periods"], r["horizon"]) == ("uniform", "1000"):
-            counts["fine", int(r["tasks"]), float(r["load"])].append(int(r["edf_preempted"]))
-    names = {"fine": "Ana deneylerimiz", "rounded": "Tam birime yuvarlanmış",
-             "rounded, load kept": "Yuvarlanmış, ama yük korunmuş",
-             "fine, load of rounded": "Yuvarlanmamış, ama yuvarlanmışla aynı yükte"}
-    for version, name in names.items():
-        low, high = (plus_minus(counts[version, 10, load]) for load in (0.85, 0.95))
-        over = [x > 1 for x in real[version, 10, 0.95]] or [False]
-        say(f"  {name}: %85 yükte {low}, %95 yükte {high} "
-            f"(%95 hedefinde yükü %100'ü aşan küme: {percent(mean(over), 0)})")
-    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
-    styles = zip(names, (EDF_COLOR, "#4a3aa7", "#1baf7a", "#b58a00"), "sov^")
-    for version, color, marker in styles:
-        loads = sorted(load for v, n, load in counts if (v, n) == (version, 10))
-        curve(left, loads, [counts[version, 10, x] for x in loads], color, names[version], marker)
-        sizes = sorted(n for v, n, load in counts if (v, load) == (version, 0.9))
-        if len(sizes) > 1:
-            curve(right, sizes, [counts[version, n, 0.9] for n in sizes], color, names[version],
-                  marker)
-    style(left, "Hedef yük, 10 görev", "1000 birimde ortalama EDF kesintisi")
-    style(right, "Görev sayısı, hedef yük 0,90")
-    left.xaxis.set_major_formatter(lambda x, _: number(x))
-    left.set_ylim(bottom=0)
-    right.set_ylim(bottom=0)
-    figure.legend(*left.get_legend_handles_labels(), loc="outside upper center", ncols=2,
-                  frameon=False)
-    save(figure, directory, "rounding.png", top=0.86)
-
-
 def overhead(directory, rows, uno_file):
     """Break-even: the cycles that a preemption must cost before EDF saves time. Each job needs
     two decisions, at its release and its completion."""
@@ -292,12 +254,13 @@ def overhead(directory, rows, uno_file):
 
     values = [break_even(10, load) for load in (0.8, 0.9)]
     verdict("8. EDF toplamda zaman kazandırır", all(v < BREAK_EVEN_LIMIT for v in values),
-            f"başabaş noktası %80 yükte {values[0]:.0f}, %90 yükte {values[1]:.0f} döngü "
+            f"başabaş noktası %80 yükte {values[0]:.0f}, %90 yükte {values[1]:.0f} saat çevrimi "
             f"(sınır {BREAK_EVEN_LIMIT})")
-    say(f"  Ayrıca: kendi çekirdeğimizde bir kesinti {own} döngü sürüyor")
+    say(f"  Ayrıca: kendi çekirdeğimizde bir kesinti {own} saat çevrimi sürüyor")
     for ready in sorted(costs):
-        say(f"  Ayrıca: {ready} hazır görevle EDF kararı {costs[ready]} döngü daha uzun, başabaş "
-            f"noktası {break_even(ready, 0.8):.0f} ve {break_even(ready, 0.9):.0f} döngü")
+        say(f"  Ayrıca: {ready} hazır görevle EDF kararı {costs[ready]} saat çevrimi daha uzun, "
+            f"başabaş noktası {break_even(ready, 0.8):.0f} ve {break_even(ready, 0.9):.0f} "
+            "saat çevrimi")
 
     decisions = read(directory, "ready.csv")
     for load in ("0.8", "0.9"):
@@ -370,7 +333,6 @@ def main():
     bounds(directory)
     breakdown(directory)
     rows = preemptions(directory)
-    rounding(directory)
     overhead(directory, rows, uno_file)
     overload(directory)
     with open(os.path.join(directory, "verdicts.txt"), "w", encoding="utf-8") as f:

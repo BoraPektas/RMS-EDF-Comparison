@@ -120,42 +120,6 @@ def preemptions(sets):
             + [("uniform", SHORT, n, 0.90, s) for n in range(4, 21, 2) if n != 10 for s in seeds])
 
 
-def rounded(ts):
-    """The same task set with every time rounded to whole units, and at least 1."""
-    return TaskSet([Task(max(1, round(t.C / UNIT)), round(t.T / UNIT)) for t in ts.tasks],
-                   ts.horizon // UNIT)
-
-
-def rounding_run(version, n, load, seed):
-    """Can rounding explain why Buttazzo's EDF curve falls and ours does not?
-
-    rounded:               the task sets of claim 6 in whole units, which can change their load
-    rounded, load kept:    whole units, but only sets whose load stays within 0.005 of the target
-    fine, load of rounded: the task sets of claim 6, scaled to the load of the rounded ones
-    """
-    ts = generate.generate(seed, n, load, UNIFORM, SHORT)
-    whole = rounded(ts)
-    if version == "rounded, load kept":
-        while abs(taskset.load(whole.tasks) - load) > 0.005:
-            seed += 1000000  # try another task set
-            whole = rounded(generate.generate(seed, n, load, UNIFORM, SHORT))
-    fine_load, whole_load = float(taskset.load(ts.tasks)), float(taskset.load(whole.tasks))
-    if version == "fine, load of rounded":
-        ts.tasks = [Task(int(t.C * whole_load / fine_load), t.T) for t in ts.tasks]
-    else:
-        ts = whole
-    rms, edf = simulate("RMS", ts)["all"], simulate("EDF", ts)["all"]
-    return version, n, load, seed, round(whole_load, 6), rms["preempted"], edf["preempted"]
-
-
-def roundings(sets):
-    seeds = range(1, sets + 1)
-    return ([(version, 10, load, s) for version in
-             ("rounded", "rounded, load kept", "fine, load of rounded") for load in LOADS
-             for s in seeds]
-            + [("rounded", n, 0.90, s) for n in range(4, 21, 2) if n != 10 for s in seeds])
-
-
 # Claim 8, runtime overhead: how many tasks does a decision have to choose from?
 
 def ready_counts(events):
@@ -250,9 +214,6 @@ def main():
     save(directory, "preemptions.csv",
          "periods horizon tasks load seed jobs rms_preempted edf_preempted",
          preemption_run, preemptions(sets))
-    save(directory, "rounding.csv",
-         "version tasks load seed real_load rms_preempted edf_preempted",
-         rounding_run, roundings(sets))
     save(directory, "ready.csv", "policy load seed decisions ready_total ten_ready", ready_run,
          ready(sets))
 
