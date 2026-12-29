@@ -10,23 +10,27 @@ simülatör ve Arduino Uno uyumlu bir kart kullanıyoruz. İkisi de aynı RMS ve
 
 ![Uno üzerinde ölçülen çizelge](results/schedule.png)
 
-*Kartta ölçülen çizelge. RMS'te Görev 2 bir kez geç kalıyor (kırmızı), EDF'de kimse geç kalmıyor.*
+*Kartta ölçülen çizelge. RMS'te Görev 2 bir kez geç kalıyor (kırmızı), EDF'te kimse geç kalmıyor.*
 
 ## Sonuçlar
 
-| İddia | Sonuç |
-| --- | --- |
-| RMS belirli bir yüke, EDF ise %100 yüke kadar hiç geç kalmaz (Liu ve Layland, 1973) | Doğrulandı |
-| RMS ortalama %88 civarında yük kaldırır (Lehoczky vd., 1989) | Doğrulandı |
-| EDF, RMS'ten daha az kesinti yapar (Buttazzo, 2005) | Doğrulandı |
-| Yük artınca RMS kesintileri artmaya devam eder (Buttazzo, 2005) | Doğrulandı |
-| Yüksek yükte EDF kesintileri azalır (Buttazzo, 2005) | Doğrulanmadı |
-| Görev sayısı çok olunca kesintiler azalır (Buttazzo, 2005) | Doğrulanmadı |
-| EDF toplamda zaman kazandırır (Buttazzo, 2005) | Doğrulanmadı |
-| Aşırı yükte EDF her görevi yavaşlatır, RMS ise en düşük öncelikli görevi durdurur (Buttazzo, 2005) | Doğrulandı |
-| Domino etkisi: EDF'de yeni gelen tek bir iş, öncekilerin hepsini geciktirebilir (Buttazzo, 2011) | Doğrulandı |
+| No | İddia | Sonuç |
+| --- | --- | --- |
+| 1 | RMS kendi kullanım sınırına kadar hiç geç kalmaz (Liu & Layland, 1973) | Doğrulandı |
+| 2 | EDF %100 yüke kadar hiç geç kalmaz (Liu & Layland, 1973) | Doğrulandı |
+| 3 | RMS ortalama %88 civarında yük kaldırır (Lehoczky vd., 1989) | Doğrulandı |
+| 4 | EDF, RMS'ten az kesinti yapar (Buttazzo, 2005) | Doğrulandı |
+| 5 | RMS kesintileri yükle artmaya devam eder (Buttazzo, 2005) | Doğrulandı |
+| 6 | EDF kesintileri yüksek yükte azalır (Buttazzo, 2005) | Doğrulanmadı |
+| 7 | Kesintiler görev sayısıyla önce artar, sonra azalır (Buttazzo, 2005) | Doğrulanmadı |
+| 8 | EDF toplamda zaman kazandırır (Buttazzo, 2005) | Doğrulanmadı |
+| 9 | Kalıcı aşırı yükte EDF her görevi yavaşlatır, RMS en düşük öncelikliyi durdurur (Buttazzo, 2005) | Doğrulandı |
+| 10 | RMS'te geciken görev en uzun periyotlu olmayabilir (Buttazzo, 2005) | Doğrulandı |
+| 11 | EDF'te tek bir yeni iş öncekilerin hepsini geciktirebilir (Buttazzo, 2011) | Doğrulandı |
+| 12 | Uzayan bir iş EDF'te ortalama daha çok işi geciktirir (kendi sınamamız) | Doğrulanmadı |
 
-Sayılar ve grafikler `results/report_tr.html` dosyasında. Dosyayı indirip tarayıcıda açın.
+Numaralar rapordaki Tablo 2 ile aynıdır. Bütün sayılar ve grafikler için projeyi indirip
+`results/report.html` dosyasını tarayıcıda açın.
 
 ## Windows'ta kurulum
 
@@ -78,7 +82,6 @@ Terminali her açtığınızda önce `cd /c/RMS-EDF-Comparison-main` ile proje k
 - **`make demo`** bitince `build\demo\report.html` dosyasını çift tıklayarak açın. Bu komut `results`
   klasörüne dokunmaz, istediğiniz kadar çalıştırabilirsiniz.
 - **`make experiments`** ve **`make verdicts`**, `results` klasöründeki dosyaların üzerine yazar.
-  `report_tr.html` yalnızca elle güncellenir.
 
 ### Arduino deneyi
 
@@ -94,7 +97,23 @@ make uno PORT=COM3
 RMS ve EDF için birer `OK` satırı görmelisiniz. Kartın çıktısı `uno.txt` dosyasına yazılır, çizelgesi
 `build\uno.png` dosyasında çizilir.
 
-Bu komut, kartta yüklü olan programın yerine bizimkini yükler.
+Bu komut, kartta yüklü olan programın yerine bizimkini yükler. Ekranda görünen döngü sayıları `avr-gcc`
+sürümüne bağlıdır. Rapordakiler 16.2.0 sürümüyle ölçüldü. Çizelge ise sürüme göre değişmez.
+
+### Kart ile simülatörü karşılaştırma
+
+`make uno` bittikten sonra aynı örneği simülatörde çalıştırıp çizin:
+
+```
+make build/simulator
+build/simulator RMS TestTools/example.taskset build/rms.trace
+build/simulator EDF TestTools/example.taskset build/edf.trace
+python3 TestTools/draw_schedule.py build/simulator.png build/rms.trace build/edf.trace
+sha256sum build/uno.png build/simulator.png
+```
+
+`build/uno.png` kartın, `build/simulator.png` simülatörün çizelgesidir. Son komutun yazdığı iki kod
+aynıysa iki resim de birebir aynıdır.
 
 ## Sorun çıkarsa
 
@@ -137,7 +156,15 @@ build/simulator EDF deneme.taskset edf.trace
 python3 TestTools/draw_schedule.py deneme.png rms.trace edf.trace
 ```
 
-Sayıları değiştirip sonucu önceden tahmin etmeye çalışın.
+Sayıları değiştirip sonucu önceden tahmin etmeye çalışın. Dosyaya şu satırlar da eklenebilir:
+
+| Satır | Anlamı |
+| --- | --- |
+| `once 3 10 2 5` | 3 numaralı iş yalnızca bir kez, 10. tick'te gelir, 2 tick sürer ve 5 tick içinde bitmelidir |
+| `overrun 1 2 3` | 1 numaralı görevin 2. işi 3 tick fazla sürer |
+
+Numaralar sırayla gitmelidir: önce `task`, sonra `once`, en son `overrun` satırları yazılır. `#` ile başlayan
+satırlar açıklamadır.
 
 ## Klasörler
 
@@ -147,8 +174,10 @@ Sayıları değiştirip sonucu önceden tahmin etmeye çalışın.
 | `Atmega/Kernel` | Algoritmaları kartta çalıştıran küçük çekirdek ve Arduino deneyi |
 | `Simulator` | Algoritmaları bilgisayarda çalıştıran simülatör |
 | `TestTools` | Deneyler, sonuç kontrolü, çizimler ve testler |
-| `results` | Deneylerin sayıları, grafikleri ve sonuç sayfaları |
-| `SPEC.md` | Kurallar ve dosya biçimleri (İngilizce) |
+| `results` | Deneylerin ham sayıları, grafikleri ve sonuç sayfası (`report.html`) |
+| `uno.txt` | Karttan alınan son ölçüm |
+
+Zamanlama kuralları `Simulator/simulator.c` ve `Atmega/scheduler.h` dosyalarının başında yazar.
 
 ## Lisans
 

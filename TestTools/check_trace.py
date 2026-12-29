@@ -4,8 +4,9 @@
 
     python3 check_trace.py example.taskset example_rms.trace
 
-It works out the correct schedule itself, from the rules in SPEC.md, and compares the two. It
-shares no code with the simulator or the algorithms, so a mistake there shows up here.
+It works out the correct schedule itself, from the rules in Simulator/simulator.c and
+Atmega/scheduler.h, and compares the two. It shares no code with the simulator or the
+algorithms, so a mistake there shows up here.
 """
 import sys
 from collections import namedtuple
@@ -64,7 +65,7 @@ def read_trace(path):
 
 
 def correct_schedule(ts, policy):
-    """All events, in the order of SPEC.md."""
+    """All events, in the order given in Simulator/simulator.c."""
     # Every job of the run: [release, task, job, deadline, remaining execution time]
     coming = sorted([t.release(job), i, job, t.release(job + 1), ts.execution_time(i, job)]
                     for i, t in enumerate(ts.tasks, 1)

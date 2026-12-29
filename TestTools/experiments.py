@@ -4,12 +4,12 @@
 
     python3 experiments.py SETS DIRECTORY
 
-SETS is the number of random task sets per point: 1000 for the paper, 20 for a quick demo.
+SETS is the number of random task sets per point: 1000 for the report, 20 for a quick demo.
 RMS and EDF always run on the same task sets. Every row has the seed that made its task set,
 so the same command gives the same task sets again. results.py turns the files into verdicts.
 
-The numbers 3.1 to 3.5 are the claims in the experiment register. Each has two functions: one
-lists the cases, such as bounds(), and one runs a single case, such as bound_run().
+Claims 1 to 12 are those of the report (Tablo 2). Each group has two functions: one lists the
+cases, such as bounds(), and one runs a single case, such as bound_run().
 """
 import csv
 import io
@@ -66,7 +66,7 @@ def save(directory, name, header, function, cases):
         out.writerows(pool.map(lambda case: function(*case), cases))
 
 
-# 3.1 Utilization bounds
+# Claims 1 and 2: utilization bounds
 
 def bound_run(test, policy, n, load, seed):
     if test == "tight":  # the worst case of Liu & Layland (1973), then with 1% more work
@@ -90,7 +90,7 @@ def bounds(sets):
             + [("load", "EDF", 10, load, s) for load in (0.90, 0.95, 1.00, 1.01) for s in seeds])
 
 
-# 3.2 Average-case RMS schedulability (no simulation: the formula is exact)
+# Claim 3: average-case RMS schedulability (no simulation: the formula is exact)
 
 def breakdown_run(longest, n, seed):
     rng = random.Random(seed)
@@ -104,7 +104,7 @@ def breakdowns(sets):
             for s in range(1, sets + 1)]
 
 
-# 3.3 Preemption counts (3.4 also uses the numbers of jobs)
+# Claims 4 to 7: preemption counts (claim 8 also uses the numbers of jobs)
 
 def preemption_run(periods, horizon, n, load, seed):
     ts = generate.generate(seed, n, load, "primes" if periods == "primes" else UNIFORM, horizon)
@@ -129,9 +129,9 @@ def rounded(ts):
 def rounding_run(version, n, load, seed):
     """Can rounding explain why Buttazzo's EDF curve falls and ours does not?
 
-    rounded:               the task sets of 3.3 in whole units, which can change their load
+    rounded:               the task sets of claim 6 in whole units, which can change their load
     rounded, load kept:    whole units, but only sets whose load stays within 0.005 of the target
-    fine, load of rounded: the task sets of 3.3, scaled to the load of the rounded ones
+    fine, load of rounded: the task sets of claim 6, scaled to the load of the rounded ones
     """
     ts = generate.generate(seed, n, load, UNIFORM, SHORT)
     whole = rounded(ts)
@@ -156,7 +156,7 @@ def roundings(sets):
             + [("rounded", n, 0.90, s) for n in range(4, 21, 2) if n != 10 for s in seeds])
 
 
-# 3.4 Runtime overhead: how many tasks does a decision have to choose from?
+# Claim 8, runtime overhead: how many tasks does a decision have to choose from?
 
 def ready_counts(events):
     """The number of ready tasks after each moment at which a job was released or finished."""
@@ -180,7 +180,7 @@ def ready(sets):
             for s in range(1, sets + 1)]
 
 
-# 3.5 Overload behavior
+# Claims 9 to 12: overload behavior
 
 def units(tasks, horizon, **more):
     return TaskSet([Task(round(C * UNIT), T * UNIT) for C, T in tasks], horizon * UNIT, **more)

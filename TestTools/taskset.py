@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Read and write .taskset files. The format is described in SPEC.md."""
+"""Read and write .taskset files. The format is described in Simulator/taskset.h."""
 from dataclasses import dataclass, field
 from fractions import Fraction
 

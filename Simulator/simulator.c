@@ -11,6 +11,16 @@
  *
  * The scheduler core in Atmega/ decides which task runs. This file keeps the time and
  * counts execution. It jumps from event to event, so long runs do not cost more per tick.
+ *
+ * Rules:
+ *   - The first job of each task is released at 0. Job k is released at (k - 1) * T and is
+ *     due at k * T. A one-time job is released once and is due D ticks later.
+ *   - A late job continues until it is done. Jobs of one task run in release order.
+ *   - Miss: a job is unfinished at its deadline. Finishing exactly at the deadline is on time.
+ *   - Preemption: a started, unfinished job loses the processor to another job.
+ *
+ * The trace is a CSV file with the columns time,event,task,job. Within one tick, the events
+ * are in this order: complete, miss, release, preempt, run.
  */
 #include <stdio.h>
 #include <string.h>
@@ -102,7 +112,7 @@ static void simulate(sched_policy_t policy)
         state[i].remaining = taskset_execution_time(&ts, i, 1);
     }
 
-    /* The order of events within a tick is fixed in SPEC.md. */
+    /* Each round handles one tick, with the events in the order given above. */
     for (;;) {
         if (running != SCHED_NONE && state[running].remaining == 0) {
             complete(now, running);

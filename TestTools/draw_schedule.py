@@ -65,13 +65,14 @@ def draw(schedules, path):
             if kind == "release":
                 ax.plot([time, time], [task - 0.45, task + 0.45], color="#6b6b66", linewidth=1)
         missed, preempted = (sum(e[1] == kind for e in events) for kind in ("miss", "preempt"))
-        ax.set_title(f"{policy}: deadlines missed {missed}, preemptions {preempted}", loc="left",
-                     fontsize=11)
-        ax.set_yticks(range(1, tasks + 1), [f"Task {i}" for i in range(1, tasks + 1)])
+        ax.set_title(f"{policy}: kaçırılan teslim tarihi {missed}, kesinti {preempted}",
+                     loc="left", fontsize=11)
+        ax.set_yticks(range(1, tasks + 1), [f"Görev {i}" for i in range(1, tasks + 1)])
         ax.set_ylim(tasks + 0.6, 0.3)
         ax.set_xlim(0, end)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[-1, 0].set_xlabel("Tick (gray lines: a new job arrives; red: running after the deadline)")
+    axes[-1, 0].set_xlabel("Tick (gri çizgi: yeni bir iş gelir; "
+                           "kırmızı: teslim tarihinden sonra çalışma)")
     figure.tight_layout()
     figure.savefig(path, dpi=200)
     plt.close(figure)
