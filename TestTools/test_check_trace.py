@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for the trace checker (B6). Run with "make test".
+"""Tests for the trace checker. Run with "make test".
 
 The expected events here are worked out by hand, not by any of our programs.
 """
 import unittest
 
-from check_trace import TaskSet, check, correct_schedule
 import taskset
+from check_trace import TaskSet, correct_schedule, first_difference
 from taskset import OneTimeJob, Task
 
 
@@ -53,11 +53,12 @@ class Check(unittest.TestCase):
         ts = TaskSet(taskset.TaskSet([Task(2, 5), Task(4, 7)], 35))
         for policy in ("RMS", "EDF"):
             events = correct_schedule(ts, policy)
-            self.assertEqual(check(ts, policy, events), [])
+            self.assertIsNone(first_difference(ts, policy, events))
             for i, e in enumerate(events):
-                self.assertTrue(check(ts, policy, events[:i] + events[i + 1:]))
-                self.assertTrue(check(ts, policy, events[:i] + [e._replace(job=9)] + events[i + 1:]))
-            self.assertTrue(check(ts, policy, events + events[-1:]))
+                for changed in ([], [e._replace(job=9)]):  # removed, or with another job
+                    wrong = events[:i] + changed + events[i + 1:]
+                    self.assertIsNotNone(first_difference(ts, policy, wrong))
+            self.assertIsNotNone(first_difference(ts, policy, events + events[-1:]))
 
 
 if __name__ == "__main__":

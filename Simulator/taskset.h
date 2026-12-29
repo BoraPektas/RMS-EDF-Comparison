@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Reads .taskset files for the simulator. The format is described in SPEC.md.
+ * Reads .taskset files for the simulator. One item per line, and # starts a comment:
+ *
+ *     horizon <ticks>                   length of the run
+ *     task <id> <C> <T>                 a periodic task; IDs are 1, 2, 3... in order
+ *     once <id> <release> <C> <D>       a one-time job; IDs continue after the last task
+ *     overrun <task> <job> <extra>      that job runs for C + extra ticks; after the tasks
+ *
+ * Times are whole ticks, and all numbers must be below 2^31.
  */
 #ifndef TASKSET_H
 #define TASKSET_H

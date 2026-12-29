@@ -4,9 +4,12 @@
 
     python3 experiments.py SETS DIRECTORY
 
-SETS is the number of random task sets per point: 1000 for the paper, 20 for a quick demo.
+SETS is the number of random task sets per point: 1000 for the report, 20 for a quick demo.
 RMS and EDF always run on the same task sets. Every row has the seed that made its task set,
 so the same command gives the same task sets again. results.py turns the files into verdicts.
+
+Claims 1 to 12 are those of the report (Tablo 2). Each group has two functions: one lists the
+cases, such as bounds(), and one runs a single case, such as bound_run().
 """
 import csv
 import io
@@ -43,8 +46,10 @@ def simulate(policy, ts, events=None):
         path, trace = os.path.join(directory, "x.taskset"), os.path.join(directory, "x.trace")
         with open(path, "w") as f:
             taskset.write(ts, f)
-        done = subprocess.run([SIMULATOR, policy, path] + ([trace] if events is not None else []),
-                              stdout=subprocess.PIPE, check=True, universal_newlines=True)
+        command = [SIMULATOR, policy, path]
+        if events is not None:
+            command.append(trace)
+        done = subprocess.run(command, stdout=subprocess.PIPE, check=True, universal_newlines=True)
         if events is not None:
             events += check_trace.read_trace(trace)[1]
     return {row["task"]: {k: int(row[k]) for k in ("released", "completed", "missed", "preempted")}
@@ -61,7 +66,7 @@ def save(directory, name, header, function, cases):
         out.writerows(pool.map(lambda case: function(*case), cases))
 
 
-# 3.1 Utilization bounds
+# Claims 1 and 2: utilization bounds
 
 def bound_run(test, policy, n, load, seed):
     if test == "tight":  # the worst case of Liu & Layland (1973), then with 1% more work
@@ -85,7 +90,7 @@ def bounds(sets):
             + [("load", "EDF", 10, load, s) for load in (0.90, 0.95, 1.00, 1.01) for s in seeds])
 
 
-# 3.2 Average-case RMS schedulability (no simulation: the formula is exact)
+# Claim 3: average-case RMS schedulability (no simulation: the formula is exact)
 
 def breakdown_run(longest, n, seed):
     rng = random.Random(seed)
@@ -99,7 +104,7 @@ def breakdowns(sets):
             for s in range(1, sets + 1)]
 
 
-# 3.3 Preemption counts (3.4 also uses the numbers of jobs)
+# Claims 4 to 7: preemption counts (claim 8 also uses the numbers of jobs)
 
 def preemption_run(periods, horizon, n, load, seed):
     ts = generate.generate(seed, n, load, "primes" if periods == "primes" else UNIFORM, horizon)
@@ -115,43 +120,7 @@ def preemptions(sets):
             + [("uniform", SHORT, n, 0.90, s) for n in range(4, 21, 2) if n != 10 for s in seeds])
 
 
-def rounded(ts):
-    """The same task set with every time rounded to whole units, and at least 1."""
-    return TaskSet([Task(max(1, round(t.C / UNIT)), round(t.T / UNIT)) for t in ts.tasks],
-                   ts.horizon // UNIT)
-
-
-def rounding_run(version, n, load, seed):
-    """Can rounding explain why Buttazzo's EDF curve falls and ours does not?
-
-    rounded:               the task sets of 3.3 in whole units, which can change their load
-    rounded, load kept:    whole units, but only sets whose load stays within 0.005 of the target
-    fine, load of rounded: the task sets of 3.3, scaled to the load of the rounded ones
-    """
-    ts = generate.generate(seed, n, load, UNIFORM, SHORT)
-    whole = rounded(ts)
-    if version == "rounded, load kept":
-        while abs(taskset.load(whole.tasks) - load) > 0.005:
-            seed += 1000000  # try another task set
-            whole = rounded(generate.generate(seed, n, load, UNIFORM, SHORT))
-    ts_load, whole_load = float(taskset.load(ts.tasks)), float(taskset.load(whole.tasks))
-    if version == "fine, load of rounded":
-        ts.tasks = [Task(int(t.C * whole_load / ts_load), t.T) for t in ts.tasks]
-    else:
-        ts = whole
-    return (version, n, load, seed, round(whole_load, 6), simulate("RMS", ts)["all"]["preempted"],
-            simulate("EDF", ts)["all"]["preempted"])
-
-
-def roundings(sets):
-    seeds = range(1, sets + 1)
-    return ([(version, 10, load, s) for version in
-             ("rounded", "rounded, load kept", "fine, load of rounded") for load in LOADS
-             for s in seeds]
-            + [("rounded", n, 0.90, s) for n in range(4, 21, 2) if n != 10 for s in seeds])
-
-
-# 3.4 Runtime overhead: how many tasks does a decision have to choose from?
+# Claim 8, runtime overhead: how many tasks does a decision have to choose from?
 
 def ready_counts(events):
     """The number of ready tasks after each moment at which a job was released or finished."""
@@ -175,7 +144,7 @@ def ready(sets):
             for s in range(1, sets + 1)]
 
 
-# 3.5 Overload behavior
+# Claims 9 to 12: overload behavior
 
 def units(tasks, horizon, **more):
     return TaskSet([Task(round(C * UNIT), T * UNIT) for C, T in tasks], horizon * UNIT, **more)
@@ -239,14 +208,12 @@ def main():
          breakdowns(sets))
     save(directory, "examples.csv", "example policy task horizon released completed missed",
          example_run, examples())
-    save(directory, "overruns.csv", "seed task job rms_late edf_late rms_late_shorter edf_late_shorter",
+    save(directory, "overruns.csv",
+         "seed task job rms_late edf_late rms_late_shorter edf_late_shorter",
          overrun_run, overruns(sets))
     save(directory, "preemptions.csv",
          "periods horizon tasks load seed jobs rms_preempted edf_preempted",
          preemption_run, preemptions(sets))
-    save(directory, "rounding.csv",
-         "version tasks load seed real_load rms_preempted edf_preempted",
-         rounding_run, roundings(sets))
     save(directory, "ready.csv", "policy load seed decisions ready_total ten_ready", ready_run,
          ready(sets))
 

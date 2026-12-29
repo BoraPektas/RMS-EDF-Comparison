@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Scheduler interface shared by the simulator and the Uno kernel.
- * The rules it must follow are in SPEC.md.
+ * It must stay plain C99, because it also runs on a PC.
  */
 #ifndef SCHEDULER_H
 #define SCHEDULER_H
@@ -32,10 +32,18 @@ void sched_release(sched_task_t *task);
 void sched_complete(sched_task_t *task);
 
 /* Return the index of the task to run, or SCHED_NONE if none is ready.
+ *
+ * RMS: the shortest period runs. Equal periods: the lowest ID.
+ * EDF: the earliest deadline runs. Equal deadlines: the running job continues; if none of
+ *      them is running, the lowest ID.
+ *
  * tasks[] is in task ID order, so index 0 is task 1.
  * running is the index of the task whose unfinished job has the processor,
  * or SCHED_NONE. */
 int8_t sched_pick_rms(const sched_task_t *tasks, uint8_t count, int8_t running);
 int8_t sched_pick_edf(const sched_task_t *tasks, uint8_t count, int8_t running);
+
+/* Either of the two functions above. */
+typedef int8_t (*sched_policy_t)(const sched_task_t *tasks, uint8_t count, int8_t running);
 
 #endif

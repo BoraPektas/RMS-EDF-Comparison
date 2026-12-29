@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Task table shared by both schedulers. Plain C99, no AVR code (see SPEC.md).
+ * Task table shared by both schedulers. Plain C99, no AVR code,
+ * so that the simulator can use it too.
  */
 #include "scheduler.h"
 

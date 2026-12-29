@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Single-core simulator (A2): runs RMS or EDF on a task set.
+ * Simulator: runs RMS or EDF on a task set.
  *
  *     simulator RMS example.taskset
  *     simulator EDF example.taskset out.trace
@@ -11,14 +11,22 @@
  *
  * The scheduler core in Atmega/ decides which task runs. This file keeps the time and
  * counts execution. It jumps from event to event, so long runs do not cost more per tick.
+ *
+ * Rules:
+ *   - The first job of each task is released at 0. Job k is released at (k - 1) * T and is
+ *     due at k * T. A one-time job is released once and is due D ticks later.
+ *   - A late job continues until it is done. Jobs of one task run in release order.
+ *   - Miss: a job is unfinished at its deadline. Finishing exactly at the deadline is on time.
+ *   - Preemption: a started, unfinished job loses the processor to another job.
+ *
+ * The trace is a CSV file with the columns time,event,task,job. Within one tick, the events
+ * are in this order: complete, miss, release, preempt, run.
  */
 #include <stdio.h>
 #include <string.h>
 
 #include "../Atmega/scheduler.h"
 #include "taskset.h"
-
-typedef int8_t (*pick_fn)(const sched_task_t *tasks, uint8_t count, int8_t running);
 
 typedef struct {
     uint32_t released, completed, missed, preempted;
@@ -91,7 +99,7 @@ static void release(uint32_t now, int i)
     sched_release(&table[i]);
 }
 
-static void simulate(pick_fn pick)
+static void simulate(sched_policy_t policy)
 {
     uint32_t now = 0;
     int8_t running = SCHED_NONE;
@@ -104,7 +112,7 @@ static void simulate(pick_fn pick)
         state[i].remaining = taskset_execution_time(&ts, i, 1);
     }
 
-    /* The order of events within a tick is fixed in SPEC.md. */
+    /* Each round handles one tick, with the events in the order given above. */
     for (;;) {
         if (running != SCHED_NONE && state[running].remaining == 0) {
             complete(now, running);
@@ -121,7 +129,7 @@ static void simulate(pick_fn pick)
             if (has_next_release(i) && release_time(i, state[i].released + 1) == now)
                 release(now, i);
 
-        int8_t next = pick(table, (uint8_t)ts.count, running);
+        int8_t next = policy(table, (uint8_t)ts.count, running);
         if (next != running) {
             if (running != SCHED_NONE) {
                 state[running].preempted++;
@@ -160,15 +168,15 @@ static void print_summary(void)
 
 int main(int argc, char **argv)
 {
-    pick_fn pick = NULL;
+    sched_policy_t policy = NULL;
 
     if (argc == 3 || argc == 4) {
         if (strcmp(argv[1], "RMS") == 0)
-            pick = sched_pick_rms;
+            policy = sched_pick_rms;
         else if (strcmp(argv[1], "EDF") == 0)
-            pick = sched_pick_edf;
+            policy = sched_pick_edf;
     }
-    if (!pick) {
+    if (!policy) {
         fprintf(stderr, "usage: simulator RMS|EDF FILE.taskset [OUTPUT.trace]\n");
         return 2;
     }
@@ -183,7 +191,7 @@ int main(int argc, char **argv)
         fprintf(trace, "# policy %s\ntime,event,task,job\n", argv[1]);
     }
 
-    simulate(pick);
+    simulate(policy);
 
     if (trace)
         fclose(trace);

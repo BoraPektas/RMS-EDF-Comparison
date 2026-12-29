@@ -15,7 +15,7 @@
 static const task_t *set;
 static uint8_t count;
 static uint16_t horizon;
-static policy_t policy;
+static sched_policy_t policy;
 
 static sched_task_t table[MAX_TASKS];
 static uint16_t next_release[MAX_TASKS];
@@ -99,7 +99,7 @@ ISR(TIMER1_COMPA_vect)
     tick();
 }
 
-void kernel_run(const task_t *tasks, uint8_t task_count, uint16_t ticks, policy_t pick)
+void kernel_run(const task_t *tasks, uint8_t task_count, uint16_t ticks, sched_policy_t pick)
 {
     cli();
     set = tasks;

@@ -1,71 +1,73 @@
 <!DOCTYPE html>
-<html lang="en"><meta charset="utf-8"><title>RMS and EDF: our results</title>
-<style>body { font: 17px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em;
-  color: #222; background: #fff } h2 { margin-top: 2em } img { max-width: 100% }
-p { margin: .5em 0; color: #666; font-size: 15px } .verdict { color: #222; font-size: 17px; padding-left: 9.5em; text-indent: -9.5em }
-b { display: inline-block; width: 8.6em; margin-right: .9em; text-indent: 0; text-align: center;
-  color: #fff; font-size: 14px; border-radius: 4px }
-.confirmed { background: #1a7f4b } .contradicted { background: #b3372f } .inconclusive { background: #6b6b66 }</style>
-<h1>RMS and EDF: our results</h1><p>1000 random task sets per point</p>
-<h2>On the Uno: the shared example</h2>
+<html lang="tr"><meta charset="utf-8">
+<title>RMS ve EDF: sonuçlarımız</title>
+<style>
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em;
+       color: #222; background: #fff }
+h2 { margin-top: 2em }
+img { max-width: 100% }
+p { margin: .5em 0; color: #666; font-size: 15px }
+.verdict { color: #222; font-size: 17px; padding-left: 10.3em; text-indent: -10.3em }
+b { display: inline-block; width: 9.4em; margin-right: .9em; text-indent: 0; text-align: center;
+    color: #fff; font-size: 14px; border-radius: 4px }
+.confirmed { background: #1a7f4b }
+.contradicted { background: #b3372f }
+.inconclusive { background: #6b6b66 }
+</style>
+<h1>RMS ve EDF: sonuçlarımız</h1><p>Nokta başına 1000 rastgele görev kümesi</p>
+<h2>Kart üzerinde ortak örnek</h2>
 <img src="schedule.png" alt="">
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS on the board matches Buttazzo&#x27;s Figure 1: missed 1, preemptions 5</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF on the board matches Buttazzo&#x27;s Figure 1: missed 0, preemptions 1</p>
-<h2>3.1 Utilization bounds (Liu &amp; Layland, 1973)</h2>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS at its bound never misses: 0 of 5000 task sets missed a deadline</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS bound is tight: 0 of 5 task sets missed a deadline, and with 1% more work 5 of 5</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF up to 100% load never misses: 0 of 3000 task sets missed a deadline</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF at 101% load always misses: 1000 of 1000 task sets missed a deadline</p>
-<h2>3.2 Average-case RMS schedulability (Lehoczky et al., 1989)</h2>
-<p>Also: periods 1 to 10: 82.9% at 128 tasks, 84.6% at 32, limit 81.4%</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS reaches about 88% on average: 89.7% at 128 tasks, 90.2% at 32, limit 88.9%</p>
-<p>Also: periods 1 to 1000: 92.1% at 128 tasks, 91.6% at 32, limit 92.3%</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>Kartta RMS, Buttazzo&#x27;nun Şekil 1&#x27;i ile aynı: kaçırma 1, kesinti 5</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>Kartta EDF, Buttazzo&#x27;nun Şekil 1&#x27;i ile aynı: kaçırma 0, kesinti 1</p>
+<h2>Kullanım sınırları (Liu &amp; Layland, 1973)</h2>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>1. RMS kendi sınırına kadar hiç geç kalmaz: 5000 görev kümesinin 0 tanesinde kaçırma var</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>1. RMS sınırı daha yukarı çekilemez: 5 görev kümesinin 0 tanesinde kaçırma var, %1 fazla işle 5 tanesinde</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>2. EDF %100 yüke kadar hiç geç kalmaz: 3000 görev kümesinin 0 tanesinde kaçırma var</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>2. EDF %101 yükte her zaman geç kalır: 1000 görev kümesinin 1000 tanesinde kaçırma var</p>
+<h2>RMS&#x27;in ortalama durumu (Lehoczky vd., 1989)</h2>
+<p>Ayrıca: periyotlar 1-10: 128 görevde %82,9, 32 görevde %84,6, sınır %81,4</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>3. RMS ortalama %88 civarında yük kaldırır: 128 görevde %89,7, 32 görevde %90,2, sınır %88,9</p>
+<p>Ayrıca: periyotlar 1-1000: 128 görevde %92,1, 32 görevde %91,6, sınır %92,3</p>
 <img src="breakdown.png" alt="">
-<h2>3.3 Preemptions per 1,000 time units (Buttazzo, 2005; Brun et al., 2015)</h2>
-<h3>Buttazzo&#x27;s setup:</h3>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF preempts less than RMS: from load 0.80 up, 8.7 to 24.7 fewer</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF count falls at high load: 123.1 at 0.85, 133.8 at 0.95 (change +10.7 ± 0.6)</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS count keeps rising: 134.8 at 0.85, 158.5 at 0.95 (change +23.7 ± 0.5)</p>
-<h3>Buttazzo&#x27;s periods, long run:</h3>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF preempts less than RMS: from load 0.80 up, 11.4 to 23.5 fewer</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF count falls at high load: 125.1 at 0.85, 138.2 at 0.95 (change +13.1 ± 0.5)</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS count keeps rising: 139.0 at 0.85, 161.7 at 0.95 (change +22.7 ± 0.4)</p>
-<h3>Brun&#x27;s periods, short run:</h3>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF preempts less than RMS: from load 0.80 up, 4.8 to 12.4 fewer</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF count falls at high load: 112.3 at 0.85, 130.0 at 0.95 (change +17.7 ± 0.5)</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS count keeps rising: 118.7 at 0.85, 142.4 at 0.95 (change +23.6 ± 0.5)</p>
-<h3>Brun&#x27;s setup:</h3>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF preempts less than RMS: from load 0.80 up, 5.7 to 12.2 fewer</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF count falls at high load: 108.1 at 0.85, 126.5 at 0.95 (change +18.4 ± 0.5)</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS count keeps rising: 115.2 at 0.85, 138.7 at 0.95 (change +23.5 ± 0.5)</p>
+<h2>1000 zaman birimindeki kesinti sayısı (Buttazzo, 2005; Brun vd., 2015)</h2>
+<h3>Buttazzo&#x27;nun düzeni:</h3>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>4. EDF, RMS&#x27;ten az kesinti yapar: %80 ve üzeri yüklerde 8,7 ile 24,7 arası daha az</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>5. RMS kesintileri yükle artmaya devam eder: %85 yükte 134,8, %95 yükte 158,5 (fark 23,7 ± 0,5)</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>6. EDF kesintileri yüksek yükte azalır: %85 yükte 123,1, %95 yükte 133,8 (fark 10,7 ± 0,6)</p>
+<h3>Buttazzo&#x27;nun periyotları, uzun çalışma:</h3>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>4. EDF, RMS&#x27;ten az kesinti yapar: %80 ve üzeri yüklerde 11,4 ile 23,5 arası daha az</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>5. RMS kesintileri yükle artmaya devam eder: %85 yükte 139,0, %95 yükte 161,7 (fark 22,7 ± 0,4)</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>6. EDF kesintileri yüksek yükte azalır: %85 yükte 125,1, %95 yükte 138,2 (fark 13,1 ± 0,5)</p>
+<h3>Brun&#x27;un periyotları, kısa çalışma:</h3>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>4. EDF, RMS&#x27;ten az kesinti yapar: %80 ve üzeri yüklerde 4,8 ile 12,4 arası daha az</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>5. RMS kesintileri yükle artmaya devam eder: %85 yükte 118,7, %95 yükte 142,4 (fark 23,6 ± 0,5)</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>6. EDF kesintileri yüksek yükte azalır: %85 yükte 112,3, %95 yükte 130,0 (fark 17,7 ± 0,5)</p>
+<h3>Brun&#x27;un düzeni:</h3>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>4. EDF, RMS&#x27;ten az kesinti yapar: %80 ve üzeri yüklerde 5,7 ile 12,2 arası daha az</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>5. RMS kesintileri yükle artmaya devam eder: %85 yükte 115,2, %95 yükte 138,7 (fark 23,5 ± 0,5)</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>6. EDF kesintileri yüksek yükte azalır: %85 yükte 108,1, %95 yükte 126,5 (fark 18,4 ± 0,5)</p>
 <img src="preemptions_by_load.png" alt="">
-<h3>Number of tasks, at load 0.90 with Buttazzo&#x27;s setup:</h3>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>RMS count rises, then falls: 54.6 at 4, 114.9 at 8, 174.3 at 12, 295.6 at 20</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF count rises, then falls: 44.0 at 4, 99.9 at 8, 156.9 at 12, 275.1 at 20</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF falls more sharply: from 12 to 20 tasks, EDF changes by +75% and RMS by +70%</p>
+<h3>Görev sayısı (Buttazzo&#x27;nun düzeni, %90 yük):</h3>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>7. RMS kesintileri görev sayısıyla önce artar, sonra azalır: 4 görevde 54,6; 8 görevde 114,9; 12 görevde 174,3; 20 görevde 295,6</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>7. EDF kesintileri görev sayısıyla önce artar, sonra azalır: 4 görevde 44,0; 8 görevde 99,9; 12 görevde 156,9; 20 görevde 275,1</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>7. Düşüş EDF&#x27;te daha keskindir: 12 görevden 20 göreve değişim: EDF %75, RMS %70</p>
 <img src="preemptions_by_tasks.png" alt="">
-<h3>Can rounding explain Buttazzo&#x27;s falling curves? (his setup, EDF)</h3>
-<p>Also: Our main runs: 123.1 ± 2.8 at 0.85, 133.8 ± 3.1 at 0.95, where 0% of the sets are above 100% load</p>
-<p>Also: Rounded to whole units: 82.5 ± 1.7 at 0.85, 63.5 ± 2.1 at 0.95, where 36% of the sets are above 100% load</p>
-<p>Also: Rounded, but load kept: 67.3 ± 1.4 at 0.85, 76.9 ± 1.7 at 0.95, where 0% of the sets are above 100% load</p>
-<p>Also: Not rounded, but same load as rounded: 127.0 ± 3.0 at 0.85, 93.5 ± 3.1 at 0.95, where 36% of the sets are above 100% load</p>
-<img src="rounding.png" alt="">
-<h2>3.4 Runtime overhead (Buttazzo, 2005)</h2>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>EDF saves time overall: a preemption must cost 9544 cycles at load 0.8 and 5135 at 0.9 (limit 140)</p>
-<p>Also: a preemption costs 9 cycles in our own kernel</p>
-<p>Also: with 2 ready tasks, an EDF decision takes 1 more cycles, so the break-even cost is 59 and 32</p>
-<p>Also: with 4 ready tasks, an EDF decision takes 33 more cycles, so the break-even cost is 1956 and 1052</p>
-<p>Also: with 6 ready tasks, an EDF decision takes 75 more cycles, so the break-even cost is 4446 and 2392</p>
-<p>Also: with 8 ready tasks, an EDF decision takes 116 more cycles, so the break-even cost is 6877 and 3699</p>
-<p>Also: with 10 ready tasks, an EDF decision takes 161 more cycles, so the break-even cost is 9544 and 5135</p>
-<p>Also: in the simulator, 1.99 tasks are ready on average at load 0.8, and all 10 in 2010 of 1013058 decisions</p>
-<p>Also: in the simulator, 2.46 tasks are ready on average at load 0.9, and all 10 in 2012 of 1012137 decisions</p>
-<h2>3.5 Overload behavior (Buttazzo, 2005 and 2011)</h2>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF slows every task in proportion: a job finishes every 10.00, 15.00, 25.00 units</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS blocks the lowest-priority task: task 3 finishes 0 jobs</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>RMS: not the longest period misses: misses of tasks 1 to 4: [0, 1, 0, 0]</p>
-<p class="verdict"><b class="confirmed">CONFIRMED</b>EDF: domino effect: 0 of 4 jobs late before the fifth arrives, 4 of 4 after</p>
-<p class="verdict"><b class="contradicted">CONTRADICTED</b>An overrun spreads further under EDF: late jobs per overrun: EDF 0.08 ± 0.05, RMS 0.59 ± 0.08</p>
-<p>Also: under RMS, 0 of 1000 overruns made a task with a shorter period late (must be 0)</p>
-<p>Also: under EDF, 18 of 1000 overruns made a task with a shorter period late</p>
+<h2>Çalışma zamanı maliyeti (Buttazzo, 2005)</h2>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>8. EDF toplamda zaman kazandırır: başabaş noktası %80 yükte 9544, %90 yükte 5135 saat çevrimi (sınır 140)</p>
+<p>Ayrıca: kendi çekirdeğimizde bir kesinti 9 saat çevrimi sürüyor</p>
+<p>Ayrıca: 2 hazır görevle EDF kararı 1 saat çevrimi daha uzun, başabaş noktası 59 ve 32 saat çevrimi</p>
+<p>Ayrıca: 4 hazır görevle EDF kararı 33 saat çevrimi daha uzun, başabaş noktası 1956 ve 1052 saat çevrimi</p>
+<p>Ayrıca: 6 hazır görevle EDF kararı 75 saat çevrimi daha uzun, başabaş noktası 4446 ve 2392 saat çevrimi</p>
+<p>Ayrıca: 8 hazır görevle EDF kararı 116 saat çevrimi daha uzun, başabaş noktası 6877 ve 3699 saat çevrimi</p>
+<p>Ayrıca: 10 hazır görevle EDF kararı 161 saat çevrimi daha uzun, başabaş noktası 9544 ve 5135 saat çevrimi</p>
+<p>Ayrıca: simülatörde %80 yükte ortalama 1,99 görev hazır; 1013058 kararın 2010 tanesinde 10 görevin hepsi hazır</p>
+<p>Ayrıca: simülatörde %90 yükte ortalama 2,46 görev hazır; 1012137 kararın 2012 tanesinde 10 görevin hepsi hazır</p>
+<h2>Aşırı yük davranışı (Buttazzo, 2005 ve 2011)</h2>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>9. Kalıcı aşırı yükte EDF her görevi orantılı yavaşlatır: 10,00; 15,00; 25,00 birimde bir iş bitiyor</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>9. RMS en düşük öncelikli görevi durdurur: 3. görev 0 iş bitiriyor</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>10. RMS&#x27;te geciken görev en uzun periyotlu olmayabilir: 1-4 numaralı görevlerin kaçırmaları: [0, 1, 0, 0]</p>
+<p class="verdict"><b class="confirmed">DOĞRULANDI</b>11. EDF&#x27;te tek bir yeni iş öncekilerin hepsini geciktirebilir: beşinci iş yokken 4 işin 0 tanesi, gelince 4 tanesi geç kalıyor</p>
+<p class="verdict"><b class="contradicted">DOĞRULANMADI</b>12. Uzayan bir iş EDF&#x27;te daha çok işi geciktirir (kendi sınamamız): uzayan iş başına geciken iş: EDF 0,08 ± 0,05, RMS 0,59 ± 0,08</p>
+<p>Ayrıca: RMS&#x27;te uzayan 1000 işin 0 tanesi daha kısa periyotlu bir görevi geciktirdi (0 olmalı)</p>
+<p>Ayrıca: EDF&#x27;te uzayan 1000 işin 18 tanesi daha kısa periyotlu bir görevi geciktirdi</p>
 </html>

@@ -2,6 +2,7 @@
 """Tests for the task set tools. Run with "make test"."""
 import io
 import os
+import random
 import tempfile
 import unittest
 
@@ -27,7 +28,7 @@ class TaskSetFile(unittest.TestCase):
         self.assertEqual(self.read_text(out.getvalue()), ts)
 
     def test_bad_files(self):
-        for text in ("task 2 2 5", "task 1 2", "task 1 2 x", "foo 1"):
+        for text in ("task 2 2 5", "task 1 2", "task 1 2 x", "foo 1", "once 1 0 1 5\ntask 2 2 6"):
             with self.subTest(text), self.assertRaises(ValueError):
                 self.read_text("horizon 10\n" + text)
 
@@ -55,7 +56,6 @@ class Generator(unittest.TestCase):
         self.assertTrue(all(510510 % p == 0 for p in generate.PRIME_PERIODS))
 
     def test_load_is_split_evenly_on_average(self):
-        import random
         rng = random.Random(1)
         splits = [generate.uunifast(rng, 4, 0.8) for _ in range(20000)]
         for i in range(4):

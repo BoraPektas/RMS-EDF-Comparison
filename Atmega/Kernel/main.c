@@ -27,7 +27,7 @@ static FILE serial = FDEV_SETUP_STREAM(put, NULL, _FDEV_SETUP_WRITE);
 /* The example of Buttazzo (2005), Figure 1. */
 static const task_t example[] = { { .C = 2, .T = 5 }, { .C = 4, .T = 7 } };
 
-static void print_trace(const char *name, policy_t policy)
+static void print_trace(const char *name, sched_policy_t policy)
 {
     static const char names[][9] PROGMEM = { "complete", "miss", "release", "preempt", "run" };
     uint8_t released[2] = { 0 }, completed[2] = { 0 };
@@ -47,7 +47,7 @@ static void print_trace(const char *name, policy_t policy)
 }
 
 /* Average cycles of one decision between n ready tasks with random deadlines and periods. */
-static uint16_t decision_cost(policy_t policy, uint8_t n)
+static uint16_t decision_cost(sched_policy_t policy, uint8_t n)
 {
     enum { REPEAT = 200 };
     sched_task_t tasks[10];

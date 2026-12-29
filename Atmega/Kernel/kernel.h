@@ -35,9 +35,7 @@ extern log_entry_t event_log[LOG_SIZE];
 extern uint8_t log_count;
 extern bool logging; /* off while the cost of a preemption is measured */
 
-typedef int8_t (*policy_t)(const sched_task_t *tasks, uint8_t count, int8_t running);
-
-void kernel_run(const task_t *tasks, uint8_t count, uint16_t horizon, policy_t policy);
+void kernel_run(const task_t *tasks, uint8_t count, uint16_t horizon, sched_policy_t policy);
 
 /* Cycles from tick 0 to the last completion in the previous run. */
 extern uint32_t last_completion;
