@@ -1,12 +1,12 @@
 # RMS ve EDF karşılaştırması
 
-Gerçek zamanlı sistemlerde iki klasik zamanlama algoritmasını karşılaştırıyoruz:
+Bu repository'de gerçek zamanlı sistemlerde iki klasik zamanlama algoritması karşılaştırılmaktadır:
 
 - **RMS (Rate-Monotonic Scheduling):** periyodu en kısa olan görev önce çalışır.
 - **EDF (Earliest Deadline First):** teslim tarihi en yakın olan iş önce çalışır.
 
 Amacımız, eski makalelerdeki iddiaları kendi deneylerimizle sınamak. Bunun için bilgisayarda çalışan bir
-simülatör ve Arduino Uno uyumlu bir kart kullanıyoruz. İkisi de aynı RMS ve EDF kodunu çalıştırır.
+simülatör ve Arduino Uno uyumlu bir kart kullandık. İkisi de aynı RMS ve EDF kodunu çalıştırır.
 
 ![Uno üzerinde ölçülen çizelge](results/schedule.png)
 
@@ -88,7 +88,7 @@ Terminali her açtığınızda önce `cd /c/RMS-EDF-Comparison-main` ile proje k
 ### Arduino deneyi
 
 1. Kartı USB ile bağlayın.
-2. **Aygıt Yöneticisi → Bağlantı Noktaları (COM ve LPT)** altında port adını bulun, örneğin `COM3`.
+2. **Aygıt Yöneticisi → Bağlantı Noktaları (COM ve LPT)** altında port adını bulun, örneğin `COM3`. (Eğer COM olarak göremezseniz sorunlar kısmına bakınız)
 3. Arduino IDE veya seri monitör açıksa kapatın. Portu aynı anda tek program kullanabilir.
 4. Kendi port adınızla çalıştırın:
 
@@ -118,13 +118,13 @@ make show-sim
 İkisi de aynı örneği çalıştırır ve çizelgeyi terminalde renkli olarak gösterir. İki resim aynı olmalıdır.
 Bu komutlar yalnızca gösterim içindir, sonucu denetlemez ve `uno.txt` dosyasını değiştirmez.
 
-## Sorun çıkarsa
+## Sorunlar
 
 | Sorun | Çözüm |
 | --- | --- |
 | `command not found` | Yanlış terminal açık olabilir. Pencere başlığında **UCRT64** yazmalı. Yazıyorsa 5. adımı tekrarlayın |
 | `No rule to make target` | Proje klasöründe değilsiniz. `cd` komutunu çalıştırın |
-| Aygıt Yöneticisi'nde port yok | Önce başka bir USB kablosu deneyin, bazıları yalnızca şarj eder. Sonra CH340 sürücüsünü kurun |
+| Aygıt Yöneticisi'nde port yok | Önce başka bir USB kablosu deneyin, bazıları yalnızca şarj eder. Sonra CH340 (https://www.wch-ic.com/downloads/CH341SER_ZIP.html) sürücüsünü kurun |
 | Port açılamıyor | Port adını kontrol edin, portu kullanan diğer programları kapatın |
 | Karta yükleme başarısız | `make uno PORT=COM3 BAUD=57600` deneyin. Bazı uyumlu kartlar bu hızı kullanır |
 | `the board did not finish` | Kartı çıkarıp takın ve yeniden deneyin. Eski `uno.txt` korunur |
@@ -140,7 +140,7 @@ sudo pacman -S --needed gcc make avr-gcc avr-libc avrdude python-numpy python-ma
 
 Komutlar aynıdır. Port adı genellikle `/dev/ttyUSB0` olur ve bu ad varsayılandır, yani `make uno` yeterlidir.
 
-## Kendi görevlerinizi deneyin
+## Kendi tasksetlerinizi hazırlama
 
 `deneme.taskset` adında bir metin dosyası oluşturun:
 
@@ -169,11 +169,11 @@ Sayıları değiştirip sonucu önceden tahmin etmeye çalışın. Dosyaya şu s
 Numaralar sırayla gitmelidir: önce `task`, sonra `once`, en son `overrun` satırları yazılır. `#` ile başlayan
 satırlar açıklamadır.
 
-## Klasörler
+## Dizin yapısı
 
-| Yer | İçinde ne var? |
+| Yer | İçeriği |
 | --- | --- |
-| `Atmega/RMS`, `Atmega/EDF`, `Atmega/scheduler.c` | İki algoritma. Projenin özü burası |
+| `Atmega/RMS`, `Atmega/EDF`, `Atmega/scheduler.c` | İki seçim algoritması. |
 | `Atmega/Kernel` | Algoritmaları kartta çalıştıran küçük çekirdek ve Arduino deneyi |
 | `Simulator` | Algoritmaları bilgisayarda çalıştıran simülatör |
 | `TestTools` | Deneyler, sonuç kontrolü, çizimler ve testler |
@@ -182,6 +182,7 @@ satırlar açıklamadır.
 
 Zamanlama kuralları `Simulator/simulator.c` ve `Atmega/scheduler.h` dosyalarının başında yazar.
 
-## Lisans
+## Üyeler
 
-GNU GPL v3. Ayrıntılar `LICENSE` dosyasında.
+032490028 - Bora Pektaş
+032490029 - Taylan Özer    
